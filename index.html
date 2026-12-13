@@ -715,6 +715,10 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   .ss-list-header, .ss-list-row { grid-template-columns: 2rem 1fr 70px 1rem minmax(100px,1fr) minmax(100px,1fr); font-size: 0.7rem; }
 }
 
+/* toggle buttons on the round bars (Show Leaderboard / Play Cycle) */
+.lb-toggle-btn{height:40px;border-radius:20px;border:2px solid var(--border);background:transparent;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;padding:0 1rem;margin-left:.5rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.lb-toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lb-toggle-btn.active{background:var(--grad);border-color:transparent;color:#fff}
 /* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
 :root{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
 --navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
@@ -819,6 +823,7 @@ td,th,input,select,.player-badge,.ss-name{font-weight:700}
 .stat-box .lbl,.team-side-label,.score-label{color:var(--ink);font-weight:700}
 .panel p,.page p{color:#3A2E20!important}
 html{font-size:112%}
+
 </style>
 </head>
 <body>
@@ -1116,6 +1121,8 @@ let extras = [null, null, null, null];
 let schedule = [];
 let scores = {};
 let currentRound = 0;
+let obsLeaderboardMode = false; // when true, OBS overlay shows the leaderboard instead of courts
+let obsCycleMode = false; // when true, OBS overlay auto-cycles through courts one at a time
 let tournamentGenerated = false;
 let numQuestions = 10;
 let pointsPerQuestion = 1; // multiplier: each correct answer = this many points
@@ -1468,6 +1475,8 @@ function renderPlayPage() {
     b.onclick = (()=>{const rr=r; return ()=>selectRound(rr);})();
     rb.appendChild(b);
   }
+  rb.appendChild(makeLbToggleBtn());
+  rb.appendChild(makeCycleToggleBtn());
   document.getElementById('play-subtitle').textContent = `Round ${currentRound+1} of 15`;
   renderRound(currentRound);
 }
@@ -2783,6 +2792,78 @@ function launchConfetti() {
 // ===================== SCORE SHEET =====================
 let ssRound = 0;
 
+function selectSsRound(r) {
+  ssRound = r;
+  currentRound = r; // keep Play tab & OBS overlay in lockstep with the Score Sheet
+  saveState();
+  renderScoreSheet();
+}
+
+// ===================== OBS LEADERBOARD TOGGLE =====================
+function makeLbToggleBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'lb-toggle-btn' + (obsLeaderboardMode ? ' active' : '');
+  btn.innerHTML = obsLeaderboardMode ? '📊 Leaderboard: ON' : '📊 Show Leaderboard';
+  btn.title = 'Toggle the OBS overlay between the courts view and the live leaderboard';
+  btn.onclick = toggleObsLeaderboard;
+  return btn;
+}
+
+function toggleObsLeaderboard() {
+  obsLeaderboardMode = !obsLeaderboardMode;
+  saveState();
+  if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+// ===================== OBS COURT-CYCLE TOGGLE =====================
+// Mirrors the ▶ Play / ⏹ Stop button on the OBS overlay itself, so you can
+// start/stop the auto-cycle through courts from the main app instead.
+function makeCycleToggleBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'lb-toggle-btn' + (obsCycleMode ? ' active' : '');
+  btn.innerHTML = obsCycleMode ? '⏹ Stop Cycle' : '▶ Play Cycle';
+  btn.title = 'Auto-cycle the OBS overlay through each court, one at a time, every 3 seconds';
+  btn.onclick = toggleObsCycle;
+  return btn;
+}
+
+function toggleObsCycle() {
+  obsCycleMode = !obsCycleMode;
+  saveState();
+  if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+// Keep Play / Score Sheet / OBS in sync live if the round, leaderboard toggle,
+// or cycle toggle changes in another browser tab (e.g. the OBS overlay window).
+window.addEventListener('storage', function(e) {
+  if (!tournamentGenerated) return;
+  if (e.key === 'rr_round') {
+    const nr = parseInt(e.newValue) || 0;
+    if (nr !== currentRound || nr !== ssRound) {
+      currentRound = nr;
+      ssRound = nr;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  } else if (e.key === 'rr_obs_leaderboard') {
+    const on = e.newValue === '1';
+    if (on !== obsLeaderboardMode) {
+      obsLeaderboardMode = on;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  } else if (e.key === 'rr_obs_cycle') {
+    const on = e.newValue === '1';
+    if (on !== obsCycleMode) {
+      obsCycleMode = on;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  }
+});
+
 function renderScoreSheet() {
   if(!tournamentGenerated){
     document.getElementById('ss-content').innerHTML='<div class="alert">Please set up and generate the tournament first.</div>';
@@ -2799,9 +2880,11 @@ function renderScoreSheet() {
     const b = document.createElement('button');
     b.className = 'round-btn' + (r===ssRound?' active':'') + (isRoundComplete(r)&&r!==ssRound?' complete':'');
     b.textContent = r+1;
-    b.onclick=(()=>{const rr=r;return()=>{ssRound=rr;renderScoreSheet();};})();
+    b.onclick=(()=>{const rr=r;return()=>selectSsRound(rr);})();
     rb.appendChild(b);
   }
+  rb.appendChild(makeLbToggleBtn());
+  rb.appendChild(makeCycleToggleBtn());
 
   document.getElementById('ss-subtitle').textContent = `Round ${ssRound+1} of ${numRounds}`;
 
@@ -3526,6 +3609,8 @@ function saveState(){
     localStorage.setItem('rr_schedule', JSON.stringify(schedule));
     localStorage.setItem('rr_scores', JSON.stringify(scores));
     localStorage.setItem('rr_round', currentRound);
+    localStorage.setItem('rr_obs_leaderboard', obsLeaderboardMode?'1':'0');
+    localStorage.setItem('rr_obs_cycle', obsCycleMode?'1':'0');
     localStorage.setItem('rr_generated', tournamentGenerated?'1':'0');
     localStorage.setItem('rr_questions', numQuestions);
     localStorage.setItem('rr_ppq', pointsPerQuestion);
@@ -3560,6 +3645,9 @@ function loadState(){
     const s=localStorage.getItem('rr_schedule'); if(s) schedule=JSON.parse(s);
     const sc=localStorage.getItem('rr_scores'); if(sc) scores=JSON.parse(sc);
     const r=localStorage.getItem('rr_round'); if(r) currentRound=parseInt(r)||0;
+    ssRound=currentRound;
+    const lbm=localStorage.getItem('rr_obs_leaderboard'); if(lbm) obsLeaderboardMode=(lbm==='1');
+    const cyc=localStorage.getItem('rr_obs_cycle'); if(cyc) obsCycleMode=(cyc==='1');
     const g=localStorage.getItem('rr_generated'); if(g) tournamentGenerated=(g==='1');
     const q=localStorage.getItem('rr_questions'); if(q){ numQuestions=parseInt(q)||10; document.getElementById('num-questions').value=numQuestions; }
     const ppq=localStorage.getItem('rr_ppq'); if(ppq){ pointsPerQuestion=parseInt(ppq)||1; document.getElementById('num-ppq').value=pointsPerQuestion; }
@@ -3577,8 +3665,8 @@ function resetAll(){
   ghosts=Array(16).fill(false);
   dropouts=Array.from({length:20},()=>Array(15).fill(false));
   extras=[null,null,null,null];
-  schedule=[]; scores={}; currentRound=0; tournamentGenerated=false; numQuestions=10; pointsPerQuestion=1;
-  try{ ['rr_players','rr_ghosts','rr_dropouts','rr_extras','rr_schedule','rr_scores','rr_round','rr_generated','rr_questions','rr_ppq','rr_override'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  schedule=[]; scores={}; currentRound=0; ssRound=0; obsLeaderboardMode=false; obsCycleMode=false; tournamentGenerated=false; numQuestions=10; pointsPerQuestion=1;
+  try{ ['rr_players','rr_ghosts','rr_dropouts','rr_extras','rr_schedule','rr_scores','rr_round','rr_obs_leaderboard','rr_obs_cycle','rr_generated','rr_questions','rr_ppq','rr_override'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
   buildPlayerInputs();
   buildExtraPlayerInputs();
   document.getElementById('num-questions').value=10;
