@@ -8,6 +8,21 @@ window.rrApplyTheme=function(){var t=cur(),d=document.documentElement;if(d.getAt
 document.documentElement.setAttribute("data-theme",cur());
 window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===null)window.rrApplyTheme();});
 setInterval(window.rrApplyTheme,1500);})();</script>
+<script>/* host page zoom: independent of browser zoom, so each page can have its own. Saved as "rr_zoom_index"; set on the Setup page or with keys + / - / 0 */
+(function(){var KEY="rr_zoom_index",d=document.documentElement;
+function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
+function get(){try{return clampZ(localStorage.getItem(KEY)||1);}catch(e){return 1;}}
+function apply(){var z=get();if(z===1)d.style.removeProperty("zoom");else d.style.zoom=z;try{window.dispatchEvent(new Event("rr-zoom"));}catch(e){}}
+function put(z){try{localStorage.setItem(KEY,String(clampZ(z)));}catch(e){}apply();}
+window.rrApplyZoom=apply;apply();
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)apply();});
+window.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||(e.target&&e.target.isContentEditable))return;
+  if(e.key==="+"||e.key==="="){put(get()+.1);e.preventDefault();}
+  else if(e.key==="-"||e.key==="_"){put(get()-.1);e.preventDefault();}
+  else if(e.key==="0"){put(1);e.preventDefault();}
+});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Americano — Smartphone Quiz Knights</title>
@@ -951,6 +966,13 @@ html[data-theme="daylight"] body::before{opacity:.02}
     <h2>Colour Theme</h2>
     <p style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem">Applies to this page, the Live Leaderboard and the OBS Overlay. Open pages update by themselves within a couple of seconds.</p>
     <div class="theme-grid" id="theme-grid"></div>
+  </div>
+
+  <div class="panel" id="zoom-panel" style="margin-top:1.5rem">
+    <h2>Display Zoom</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem">Set the zoom for each page separately, so every screen can be fitted individually. This works the same on your desktop and on GitHub Pages, unlike browser zoom (leave the browser at 100%). Saved on this device; open pages update by themselves.</p>
+    <div class="zoom-grid" id="zoom-grid"></div>
+    <div style="margin-top:1rem"><button type="button" class="btn btn-secondary" id="zoom-reset-all">Reset all to 100%</button></div>
   </div>
 </div>
 
@@ -4013,5 +4035,41 @@ function showScoringExplainer() {
 }
 </script>
 <script>(function(){var s=getLogoSrc(),i=document.querySelector(".nav-logo-img");if(i){if(s)i.src=s;else i.remove();}})();</script>
+<style>
+.zoom-grid{display:grid;gap:1rem;margin-top:1rem}
+.zoom-row{display:grid;grid-template-columns:minmax(160px,1.3fr) 3fr 56px auto;gap:1rem;align-items:center}
+.zoom-lbl{display:flex;flex-direction:column;line-height:1.25}
+.zoom-lbl span{color:var(--muted);font-size:.8rem}
+.zoom-row input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.zoom-val{font-weight:800;text-align:right}
+@media (max-width:700px){.zoom-row{grid-template-columns:1fr auto}.zoom-row input[type=range]{grid-column:1/-1;order:3}}
+</style>
+<script>
+/* Display Zoom sliders on the Setup page: host page, OBS overlay, OBS play mode, leaderboard */
+(function(){
+  var ROWS=[['rr_zoom_index','Host page','This app: Setup, Play, Score Sheet and the other tabs'],
+            ['rr_zoom_obs','OBS overlay','Normal layout: all courts'],
+            ['rr_zoom_obs_play','OBS overlay: play mode','Single court, while Play Cycle is running'],
+            ['rr_zoom_lb','Leaderboard page','The standalone leaderboard window']];
+  var g=document.getElementById('zoom-grid'); if(!g) return;
+  function get(k){try{var v=parseFloat(localStorage.getItem(k));return v>0?Math.min(2,Math.max(.5,v)):1;}catch(e){return 1;}}
+  function put(k,v){try{localStorage.setItem(k,String(v));}catch(e){} if(k==='rr_zoom_index'&&window.rrApplyZoom) window.rrApplyZoom();}
+  var rows={};
+  function paint(k){var r=rows[k]; if(!r) return; var p=Math.round(get(k)*100); r.inp.value=p; r.val.textContent=p+'%';}
+  ROWS.forEach(function(d){
+    var k=d[0], row=document.createElement('div'); row.className='zoom-row';
+    row.innerHTML='<div class="zoom-lbl"><b>'+d[1]+'</b><span>'+d[2]+'</span></div><input type="range" min="50" max="200" step="5"><span class="zoom-val"></span><button type="button" class="btn btn-secondary zoom-reset">100%</button>';
+    var inp=row.querySelector('input'), val=row.querySelector('.zoom-val');
+    rows[k]={inp:inp,val:val};
+    inp.addEventListener('input',function(){ val.textContent=inp.value+'%'; if(k!=='rr_zoom_index') put(k,inp.value/100); });
+    inp.addEventListener('change',function(){ put(k,inp.value/100); });
+    row.querySelector('.zoom-reset').onclick=function(){ put(k,1); paint(k); };
+    g.appendChild(row); paint(k);
+  });
+  document.getElementById('zoom-reset-all').onclick=function(){ ROWS.forEach(function(d){ put(d[0],1); paint(d[0]); }); };
+  window.addEventListener('storage',function(e){ if(e.key===null) ROWS.forEach(function(d){paint(d[0]);}); else paint(e.key); });
+  window.addEventListener('rr-zoom',function(){ paint('rr_zoom_index'); });
+})();
+</script>
 </body>
 </html>

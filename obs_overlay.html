@@ -10,20 +10,29 @@ window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===nul
 setInterval(window.rrApplyTheme,1500);})();</script>
 <script>/* page zoom: independent of browser zoom. Keys + / - / 0, or hover the bottom-right corner. Saved as "rr_zoom_obs"; ?zoom=1.25 in the URL overrides. */
 (function(){
-var KEY="rr_zoom_obs",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false;
+var KEYN="rr_zoom_obs",KEYP="rr_zoom_obs_play",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false,override=null;
 try{framed=window.top!==window.self;}catch(e){framed=true;}
 function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
-try{var q=new URLSearchParams(location.search).get("zoom");z=q?clampZ(q):clampZ(localStorage.getItem(KEY)||1);}catch(e){}
+function isPlay(){var g=document.getElementById("grid");return !!(g&&g.classList.contains("single"));}
+function key(){return isPlay()?KEYP:KEYN;}
+function load(){if(override!==null)return override;try{return clampZ(localStorage.getItem(key())||1);}catch(e){return 1;}}
+try{var q=new URLSearchParams(location.search).get("zoom");if(q)override=clampZ(q);}catch(e){}
+z=load();
 if(false&&framed)z=1;
 function apply(){
   if(z===1){d.classList.remove("rr-zoomed");["--z","--vw","--vh"].forEach(function(p){d.style.removeProperty(p);});}
   else{d.classList.add("rr-zoomed");d.style.setProperty("--z",z);d.style.setProperty("--vw",(innerWidth/z/100)+"px");d.style.setProperty("--vh",(innerHeight/z/100)+"px");}
   if(label)label.textContent=Math.round(z*100)+"%";
 }
-function setZ(v,save){z=clampZ(v);apply();if(save!==false){try{localStorage.setItem(KEY,String(z));}catch(e){}}flash();}
+function setZ(v,save){override=null;z=clampZ(v);apply();if(save!==false){try{localStorage.setItem(key(),String(z));}catch(e){}}flash();}
 function flash(){if(!pill)return;pill.classList.add("on");clearTimeout(hideT);hideT=setTimeout(function(){if(!pill.matches(":hover"))pill.classList.remove("on");},2200);}
 apply();
 window.addEventListener("resize",apply);
+/* two zoom levels: normal layout (rr_zoom_obs) and play mode / single court (rr_zoom_obs_play); both set on the main app's Setup page */
+function refresh(){var n=load();if(n!==z){z=n;apply();}}
+window.addEventListener("storage",function(e){if(e.key===KEYN||e.key===KEYP||e.key===null)refresh();});
+setInterval(refresh,1500);
+document.addEventListener("DOMContentLoaded",function(){var g=document.getElementById("grid");if(g&&window.MutationObserver)new MutationObserver(refresh).observe(g,{attributes:true,attributeFilter:["class"]});refresh();});
 if(false&&framed)return;
 window.addEventListener("keydown",function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;

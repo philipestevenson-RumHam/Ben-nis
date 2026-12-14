@@ -10,20 +10,24 @@ window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===nul
 setInterval(window.rrApplyTheme,1500);})();</script>
 <script>/* page zoom: independent of browser zoom. Keys + / - / 0, or hover the bottom-right corner. Saved as "rr_zoom_lb"; ?zoom=1.25 in the URL overrides. */
 (function(){
-var KEY="rr_zoom_lb",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false;
+var KEY="rr_zoom_lb",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false,locked=false;
 try{framed=window.top!==window.self;}catch(e){framed=true;}
 function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
-try{var q=new URLSearchParams(location.search).get("zoom");z=q?clampZ(q):clampZ(localStorage.getItem(KEY)||1);}catch(e){}
+try{var q=new URLSearchParams(location.search).get("zoom");locked=!!q;z=q?clampZ(q):clampZ(localStorage.getItem(KEY)||1);}catch(e){}
 if(true&&framed)z=1;
 function apply(){
   if(z===1){d.classList.remove("rr-zoomed");["--z","--vw","--vh"].forEach(function(p){d.style.removeProperty(p);});}
   else{d.classList.add("rr-zoomed");d.style.setProperty("--z",z);d.style.setProperty("--vw",(innerWidth/z/100)+"px");d.style.setProperty("--vh",(innerHeight/z/100)+"px");}
   if(label)label.textContent=Math.round(z*100)+"%";
 }
-function setZ(v,save){z=clampZ(v);apply();if(save!==false){try{localStorage.setItem(KEY,String(z));}catch(e){}}flash();}
+function setZ(v,save){locked=false;z=clampZ(v);apply();if(save!==false){try{localStorage.setItem(KEY,String(z));}catch(e){}}flash();}
 function flash(){if(!pill)return;pill.classList.add("on");clearTimeout(hideT);hideT=setTimeout(function(){if(!pill.matches(":hover"))pill.classList.remove("on");},2200);}
 apply();
 window.addEventListener("resize",apply);
+/* follows the slider on the main app's Setup page */
+function refresh(){if(framed||locked)return;var n;try{n=clampZ(localStorage.getItem(KEY)||1);}catch(e){return;}if(n!==z){z=n;apply();}}
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)refresh();});
+setInterval(refresh,1500);
 if(true&&framed)return;
 window.addEventListener("keydown",function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
