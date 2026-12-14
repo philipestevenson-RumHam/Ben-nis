@@ -1,0 +1,3948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Americano — Smartphone Quiz Knights</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.3.2/gifshot.min.js"></script>
+<style>
+:root {
+  --court: #2d7a3a;
+  --court-light: #3a9e4a;
+  --line: #f5f0e0;
+  --gold: #00d4ff;        /* cyan — brand primary accent */
+  --red: #c0392b;
+  --navy: #12062a;        /* deep violet-black */
+  --slate: #1c0f3a;       /* dark purple */
+  --text: #f0f0ff;
+  --muted: #8a87b0;
+  --card: #1a0e35;        /* rich dark purple card */
+  --card2: #220f40;
+  --accent: #00d4ff;      /* cyan */
+  --accent2: #7c3aed;     /* violet */
+  --win: #27ae60;
+  --lose: #c0392b;
+  --border: rgba(255,255,255,0.1);
+  --grad: linear-gradient(135deg, #00d4ff 0%, #7c3aed 50%, #5b21b6 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--navy);
+  background-image:
+    radial-gradient(ellipse at top left, rgba(0,212,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(124,58,237,0.12) 0%, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('data:image/png;base64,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');
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 180px auto;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+}
+.page, nav { position: relative; z-index: 1; }
+h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800; letter-spacing: 0.05em; }
+.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* NAV */
+.nav {
+  background: rgba(18,6,42,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid transparent;
+  background-clip: padding-box;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.nav::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0;
+  flex-shrink: 0;
+}
+.nav-logo-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.4rem 1.1rem;
+  border: 2.5px solid rgba(255,255,255,0.85);
+  border-radius: 10px;
+  gap: 1px;
+  line-height: 1;
+}
+.nav-logo-main {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.7rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-logo-sub {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.65);
+  line-height: 1;
+}
+.nav-tabs { display:flex; gap:0; }
+.nav-tab {
+  padding: 0.75rem 1.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  font-family:'Barlow Condensed',sans-serif;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* PAGES */
+.page { display: none; padding: 2rem; max-width: 1400px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* SETUP */
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.panel {
+  background: var(--card);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.panel h2 { font-size: 1.5rem; color: var(--accent); margin-bottom: 1rem; }
+.player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.player-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+}
+.player-num {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.2rem;
+  color: var(--accent);
+  min-width: 1.5rem;
+}
+.player-input input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 0.9rem;
+  width: 100%;
+}
+.player-input input::placeholder { color: var(--muted); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.btn-primary { background: var(--grad); color: #fff; border: none; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-secondary { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: rgba(255,255,255,0.15); }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+
+/* SCHEDULE INFO */
+.schedule-info { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-box {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+}
+.stat-box .num { font-family:'Barlow Condensed',sans-serif;font-weight:800; font-size:2.5rem; color:var(--accent); }
+.stat-box .lbl { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+/* ROUND SELECTOR */
+.round-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.round-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.round-btn:hover { border-color: var(--accent); color: var(--accent); }
+.round-btn.active { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+.round-btn.complete { background: var(--win); border-color: var(--win); color: #fff; }
+
+/* COURTS */
+.courts-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
+
+.court-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: visible;
+}
+.court-header {
+  background: var(--court);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.court-label {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.3rem;
+  color: white;
+}
+.court-body { padding: 1rem; }
+
+/* Match row inside court */
+.match-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: stretch; margin-bottom: 0.75rem; }
+.team-col { display: flex; flex-direction: column; gap: 0.4rem; }
+.team-side-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.player-badge {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-input.is-ghost {
+  border-color: rgba(138,155,176,0.4);
+  background: rgba(138,155,176,0.06);
+}
+.ghost-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight: 600;
+  padding: 2px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ghost-toggle:hover { border-color: var(--muted); }
+.ghost-toggle.active { background: rgba(138,155,176,0.2); border-color: var(--muted); color: var(--text); }
+.vs-label { font-family:'Barlow Condensed',sans-serif;font-weight:800; font-size:1.4rem; color: var(--muted); text-align:center; display:flex; align-items:center; justify-content:center; }
+
+/* Score input */
+.score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: center; }
+.score-input-wrap { display: flex; flex-direction: column; gap: 0.3rem; }
+.score-individual { display: flex; gap: 0.4rem; }
+.score-individual input {
+  width: 48px;
+  text-align: center;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.score-individual input:focus { border-color: var(--accent); }
+.score-individual input::placeholder { color: var(--muted); font-size: 0.8rem; }
+.score-label { font-size: 0.7rem; color: var(--muted); text-align: center; }
+.team-total {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 2rem;
+  text-align: center;
+  color: var(--accent);
+  line-height: 1;
+}
+.team-total.win { color: var(--win); }
+.team-total.lose { color: var(--lose); }
+.vs-divider { font-family:'Barlow Condensed',sans-serif;font-weight:800; font-size:1.2rem; color:var(--muted); text-align:center; }
+
+/* Bye indicator */
+.bye-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.bye-badge {
+  background: rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+/* LEADERBOARD */
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  table-layout: fixed;
+}
+.leaderboard-table th {
+  background: var(--slate);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderboard-table th:nth-child(2) { text-align: left; }
+.leaderboard-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard-table td:nth-child(2) { text-align: left; white-space: normal; }
+.leaderboard-table tr:hover td { background: rgba(255,255,255,0.03); }
+.player-cell { display: flex; align-items: center; gap: 0.5rem; }
+.player-thumb { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1rem;
+}
+.rank-1 { background: linear-gradient(135deg,#00d4ff,#7c3aed); color: #fff; }
+.rank-2 { background: #a8a9ad; color: var(--navy); }
+.rank-3 { background: #ad7b4b; color: var(--navy); }
+.rank-n { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+/* Progress bar */
+.prog-bar { background: rgba(255,255,255,0.1); border-radius: 99px; height: 6px; overflow: hidden; }
+.prog-fill { background: var(--grad); height: 100%; border-radius: 99px; transition: width 0.4s; }
+
+/* Alert */
+.alert {
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  color: var(--accent);
+}
+
+/* FIXTURES MATRIX */
+.matrix-wrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 220px);
+}
+.matrix-table {
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.matrix-table th, .matrix-table td {
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 0;
+}
+.matrix-corner {
+  background: var(--navy);
+  min-width: 110px;
+  width: 110px;
+}
+.matrix-col-header {
+  background: var(--slate);
+  text-align: center;
+  vertical-align: bottom;
+  padding: 0.3rem 0.2rem;
+  min-width: 36px;
+  width: 36px;
+  max-width: 36px;
+}
+.matrix-col-header div {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text);
+  max-height: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.matrix-row-header {
+  background: var(--slate);
+  padding: 0.25rem 0.5rem;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text);
+  min-width: 110px;
+  width: 110px;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.matrix-row-header span {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.matrix-cell {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 36px;
+  width: 36px;
+  height: 34px;
+  cursor: default;
+  transition: filter 0.1s;
+}
+.matrix-cell:hover { filter: brightness(1.3); }
+/* self — diagonal */
+.mc-self { background: rgba(255,255,255,0.04); }
+/* not yet played */
+.mc-none-vs  { background: rgba(255,255,255,0.03); color: var(--muted); }
+.mc-none-w   { background: rgba(255,255,255,0.03); color: var(--muted); }
+/* played exactly once — good */
+.mc-once-vs  { background: rgba(39,174,96,0.22);  color: #5dbb82; font-weight:700; }
+.mc-once-w   { background: rgba(79,195,247,0.18); color: #7acfe8; font-weight:700; }
+/* played more than once — flag */
+.mc-multi-vs { background: rgba(0,212,255,0.15); color: var(--accent); font-weight:700; }
+.mc-multi-w  { background: rgba(192,57,43,0.28);  color: #e07060; font-weight:700; }
+
+.fixtures-legend {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.fixtures-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.2rem;
+}
+.fixtures-tab {
+  padding: 0.55rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-family:'Barlow Condensed',sans-serif;
+  transition: all 0.15s;
+}
+.fixtures-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.fixtures-panel { display: none; }
+.fixtures-panel.active { display: block; }
+/* EXTRA PLAYERS */
+.extra-player-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.extra-player-row label { font-size:0.78rem; color:var(--muted); white-space:nowrap; }
+.extra-player-row input[type="text"] {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  width: 100%;
+}
+.extra-player-row input[type="text"]:focus { border-color: var(--accent); }
+.extra-player-row select {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.5rem;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 0.85rem;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+}
+.extra-player-row select:focus { border-color: var(--accent); }
+.extra-slot-num {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1rem;
+  color: var(--accent);
+  min-width: 1.2rem;
+  text-align: center;
+}
+
+/* DROP OUTS TABLE */
+.dropout-wrap { overflow-x: auto; }
+.dropout-table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  min-width: 100%;
+}
+.dropout-table th, .dropout-table td {
+  border: 1px solid var(--border);
+  padding: 0;
+}
+.dropout-player-header {
+  background: var(--slate);
+  padding: 0.4rem 0.75rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text);
+  white-space: nowrap;
+  text-align: left;
+  min-width: 160px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.dropout-player-header span {
+  color: var(--muted);
+  font-size: 0.65rem;
+  margin-right: 4px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+}
+.dropout-round-header {
+  background: var(--slate);
+  text-align: center;
+  padding: 0.3rem 0.25rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  min-width: 38px;
+  width: 38px;
+}
+.dropout-round-header.complete { color: var(--win); }
+.dropout-name-cell {
+  background: var(--card);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.dropout-name-cell.is-ghost { color: var(--muted); font-style: italic; }
+.dropout-cell {
+  text-align: center;
+  vertical-align: middle;
+  width: 38px;
+  min-width: 38px;
+  height: 34px;
+  cursor: pointer;
+  transition: background 0.12s;
+  background: var(--card);
+}
+.dropout-cell:hover { background: rgba(255,255,255,0.05); }
+.dropout-cell.is-out { background: rgba(192,57,43,0.25); color: var(--lose); }
+.dropout-cell.is-ghost-slot { background: rgba(255,255,255,0.03); cursor: default; }
+.dropout-legend { display:flex; gap:1.5rem; flex-wrap:wrap; margin-bottom:1rem; font-size:0.8rem; align-items:center; }
+.dropout-legend-item { display:flex; align-items:center; gap:0.4rem; }
+.dropout-legend-swatch { width:18px;height:18px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.7rem; }
+
+/* SCORE SHEET */
+.ss-round-bar { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.ss-list {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 100%;
+}
+.ss-list-header {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 90px 7rem 1fr 1fr;
+  padding: 0.5rem 1rem;
+  background: var(--slate);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.ss-list-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 90px 7rem 1fr 1fr;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  border-top: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.ss-list-row:hover { background: rgba(255,255,255,0.03); }
+.ss-partner-badge {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 0.5rem;
+}
+.ss-opponent-badge {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 0.5rem;
+}
+.ss-list-row:hover { background: rgba(255,255,255,0.03); }
+.ss-num {
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.ss-name {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.ss-score-input {
+  width: 68px;
+  text-align: center;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.3rem;
+  color: var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ss-score-input:focus { border-color: var(--accent); background: rgba(0,212,255,0.06); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .setup-grid { grid-template-columns: 1fr; }
+  .courts-grid { grid-template-columns: 1fr; }
+  .player-grid { grid-template-columns: 1fr; }
+  .ss-list { max-width: 100%; overflow-x: auto; }
+  .ss-list-header, .ss-list-row { grid-template-columns: 2rem 1fr 70px 1rem minmax(100px,1fr) minmax(100px,1fr); font-size: 0.7rem; }
+}
+
+/* toggle buttons on the round bars (Show Leaderboard / Play Cycle) */
+.lb-toggle-btn{height:40px;border-radius:20px;border:2px solid var(--border);background:transparent;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;padding:0 1rem;margin-left:.5rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.lb-toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lb-toggle-btn.active{background:var(--grad);border-color:transparent;color:#fff}
+/* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
+:root{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
+--navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
+--win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#D9381E,#D9381E);
+--burst:repeating-conic-gradient(from 0deg at 88% -8%,#247C8B 0 5deg,#1E6F7C 5deg 10deg)}
+body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
+body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--mustard);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.logo-img,.nav-logo-img{mix-blend-mode:multiply;display:block}
+
+h1,.nav-logo-main,.panel h2{font-family:'Alfa Slab One',serif!important;font-weight:400!important}
+.grad-text{background:none;-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:3px 3px 0 var(--ink)}
+.page{background:var(--paper);border:4px solid var(--ink);border-radius:8px;box-shadow:8px 8px 0 var(--ink);margin:1.5rem auto 3rem;width:calc(100% - 2rem)}
+.nav{background:var(--mustard);border-bottom:4px solid var(--ink);backdrop-filter:none;padding:0 1.5rem;gap:1.2rem;flex-wrap:wrap}
+.nav::after{display:none}
+.nav-logo{gap:.8rem}
+.nav-logo-img{height:48px;width:auto;transform:rotate(-6deg)}
+.nav-logo-badge{background:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--tomato);transform:rotate(-2deg);padding:.35rem 1rem}
+.nav-logo-main{background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);font-size:1.5rem;letter-spacing:.03em}
+.nav-logo-sub{color:var(--paper);font-size:.66rem;font-weight:700;letter-spacing:.2em}
+.nav-tabs{flex-wrap:wrap}
+.nav-tab{color:var(--ink);font-weight:700;font-size:1rem;border:3px solid transparent;border-radius:4px;margin:.5rem .15rem;padding:.3rem .9rem;letter-spacing:.06em}
+.nav-tab:hover{background:var(--paper2);color:var(--ink)}
+.nav-tab.active{background:var(--ink);color:var(--mustard);border-color:var(--ink);box-shadow:3px 3px 0 var(--tomato)}
+.panel,.court-card,.stat-box,.ss-list,.bye-card{background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+.panel h2{color:var(--ink);font-size:1.2rem;border-bottom:4px solid var(--tomato);display:inline-block;padding-bottom:.1rem}
+.stat-box{background:var(--mustard)}
+.stat-box .num{color:var(--ink);font-size:2.8rem}
+.stat-box .lbl{color:var(--ink);font-weight:700}
+.btn,.lb-toggle-btn,.round-btn,.ghost-toggle,.player-count-btn{border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover,.lb-toggle-btn:hover,.round-btn:hover,.ghost-toggle:hover,.player-count-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active,.lb-toggle-btn:active,.round-btn:active,.ghost-toggle:active,.player-count-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn{border-radius:6px;font-size:1rem;letter-spacing:.06em;font-weight:700}
+.btn-primary{background:var(--tomato);color:var(--paper2)}
+.btn-primary:hover{opacity:1}
+.btn-secondary{background:var(--paper2);color:var(--ink)}
+.btn-secondary:hover{background:var(--mustard)}
+.round-btn,.lb-toggle-btn,.ghost-toggle{background:var(--paper2);color:var(--ink)}
+.round-btn:hover,.lb-toggle-btn:hover,.ghost-toggle:hover{background:var(--mustard);color:var(--ink)}
+.round-btn.active,.lb-toggle-btn.active,.ghost-toggle.active{background:var(--tomato);color:var(--paper2)}
+.round-btn.complete{background:var(--teal);color:var(--paper2)}
+.player-count-btn{background:var(--paper2)!important;color:var(--ink)!important;font-weight:700}
+.player-count-btn.active{background:var(--tomato)!important;color:var(--paper2)!important}
+.player-input,.extra-player-row input[type=text],.extra-player-row select,.score-individual input,.ss-score-input{background:#FFFBEB;border:2px solid var(--ink);border-radius:4px;color:var(--ink)}
+.player-input input{color:var(--ink);font-weight:600}
+.player-input.is-ghost{background:var(--paper);border-style:dashed;border-color:var(--muted)}
+.score-individual input:focus,.ss-score-input:focus,.extra-player-row input[type=text]:focus,.extra-player-row select:focus{border-color:var(--ink);background:#fff;outline:3px solid var(--mustard)}
+.court-header{background:var(--teal);border-bottom:3px solid var(--ink)}
+.courts-grid .court-card:nth-child(even) .court-header{background:var(--tomato)}
+.court-label{color:var(--paper2);text-shadow:2px 2px 0 var(--ink);font-size:1.5rem}
+.player-badge{background:var(--paper);border:2px solid var(--ink);border-radius:4px;font-weight:700}
+.vs-label,.vs-divider{color:var(--tomato)}
+.bye-badge{background:var(--mustard);border:2px solid var(--ink);color:var(--ink)}
+.leaderboard-table th,.matrix-corner,.matrix-col-header,.matrix-row-header,.dropout-player-header,.dropout-round-header,.ss-list-header{background:var(--ink);color:var(--paper)}
+.matrix-col-header div,.dropout-player-header{color:var(--paper)}
+.matrix-row-header span,.dropout-player-header span,.dropout-round-header{color:var(--mustard)}
+.dropout-round-header.complete{color:#7FD6A0}
+.leaderboard-table tr:hover td{background:rgba(217,56,30,.09)}
+.matrix-table th,.matrix-table td,.dropout-table th,.dropout-table td{border-color:rgba(23,17,13,.3)}
+.mc-self{background:rgba(23,17,13,.12)}
+.mc-none-vs,.mc-none-w{background:transparent;color:var(--muted)}
+.mc-once-vs{background:#8CCFA3;color:#0E3B22}
+.mc-once-w{background:#9ED3DA;color:#10424B}
+.mc-multi-vs{background:var(--mustard);color:var(--ink)}
+.mc-multi-w{background:#E9745F;color:#4A0F06}
+.dropout-name-cell,.dropout-cell{background:var(--paper2)}
+.dropout-cell:hover{background:var(--mustard)}
+.dropout-cell.is-out{background:#E9745F;color:var(--ink)}
+.dropout-cell.is-ghost-slot{background:rgba(23,17,13,.1)}
+.rank-badge{border:2px solid var(--ink);width:28px;height:28px;font-size:.95rem}
+.rank-1{background:var(--mustard);color:var(--ink)}
+.rank-2{background:#CFC8B8;color:var(--ink)}
+.rank-3{background:#C98A4B;color:var(--ink)}
+.rank-n{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.player-thumb{border:2px solid var(--ink)}
+.ss-list-header{color:var(--mustard)}
+.ss-list-row:hover{background:rgba(244,183,49,.28)}
+.ss-partner-badge{color:var(--teal);font-weight:700}
+.ss-opponent-badge{color:var(--tomato);font-weight:600}
+.fixtures-tabs{border-bottom:3px solid var(--ink)}
+.fixtures-tab{color:var(--ink);font-weight:700;border-bottom-width:4px}
+.fixtures-tab.active{color:var(--tomato);border-bottom-color:var(--tomato)}
+.prog-bar{background:var(--paper);border:2px solid var(--ink);height:12px}
+.prog-fill{background:repeating-linear-gradient(-45deg,#D9381E 0 8px,#B82D16 8px 16px)}
+.alert{background:var(--mustard);border:3px solid var(--ink);color:var(--ink);font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+@media (max-width:768px){.page{width:calc(100% - 1rem);padding:1rem}.nav{padding:0 .75rem}}
+
+/* ===== ONE LOGO, EVERYWHERE: transparent PNG, no blend modes ===== */
+body::before{opacity:.07;mix-blend-mode:normal}
+.logo-img,.nav-logo-img{mix-blend-mode:normal;height:48px;width:auto;transform:rotate(-6deg);filter:none}
+.header>.logo-img{height:48px;transform:translateY(-50%) rotate(-6deg)}
+
+/* ===== READABILITY PASS ===== */
+:root{--muted:#47392A;--accent:#B52A12}
+body::after{display:none}
+body::before{opacity:.045}
+body{font-weight:600;letter-spacing:.01em}
+td,th,input,select,.player-badge,.ss-name{font-weight:700}
+.ss-opponent-badge{color:var(--accent)}
+.stat-box .lbl,.team-side-label,.score-label{color:var(--ink);font-weight:700}
+.panel p,.page p{color:#3A2E20!important}
+html{font-size:112%}
+
+
+/* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
+body::before{z-index:0!important;opacity:.12!important}
+body::after{display:none!important}
+.page{position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <img class="nav-logo-img" alt=""><div class="nav-logo-badge">
+      <span class="nav-logo-main">AMERICANO</span>
+      <span class="nav-logo-sub">Smartphone Quiz Knights</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('setup')">Setup</button>
+    <button class="nav-tab" onclick="showPage('scoresheet')">Score Sheet</button>
+    <button class="nav-tab" onclick="showPage('play')">Play</button>
+    <button class="nav-tab" onclick="showPage('dropouts')">Drop Outs</button>
+    <button class="nav-tab" onclick="showPage('fixtures')">Fixtures</button>
+    <button class="nav-tab" onclick="if(event.ctrlKey||event.metaKey){window.open('leaderboard.html','_blank')}else{showPage('leaderboard')}" title="Ctrl+click to open live leaderboard in a new window">Leaderboard <span style="font-size:0.6rem;opacity:0.45;letter-spacing:0.03em">↗</span></button>
+  </div>
+</nav>
+
+<!-- ===== SETUP PAGE ===== -->
+<div id="page-setup" class="page active">
+  <div style="margin-bottom:1.5rem">
+    <h1 class="grad-text" style="font-size:2.5rem">Tournament Setup</h1>
+    <p style="color:var(--muted);margin-top:0.25rem" id="setup-subtitle">16 players · 15 rounds · 4 courts · Round Robin doubles</p>
+  </div>
+
+  <div class="setup-grid">
+    <div class="panel">
+      <h2>Player Names</h2>
+      <div class="player-grid" id="player-inputs"></div>
+
+      <h2 style="margin-top:1.5rem">Extra Players</h2>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">Up to 4 extra players who pair with one of the 16. Their two scores are averaged (rounded down) to produce a single slot score. Ghost players are disabled when extras are active.</p>
+      <div id="extra-player-inputs"></div>
+    </div>
+    <div class="panel">
+      <h2>Tournament Info</h2>
+
+      <div class="schedule-info">
+        <div class="stat-box"><div class="num" id="stat-players">16</div><div class="lbl">Players</div></div>
+        <div class="stat-box"><div class="num" id="stat-rounds">15</div><div class="lbl">Rounds</div></div>
+        <div class="stat-box"><div class="num" id="stat-courts">4</div><div class="lbl">Courts</div></div>
+      </div>
+
+      <div style="margin:1rem 0;">
+        <div style="display:flex;align-items:flex-start;gap:2rem;flex-wrap:wrap;margin-bottom:0.6rem">
+          <div>
+            <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Questions per player per set</label>
+            <input type="number" id="num-questions" min="1" max="100" value="10"
+              oninput="updateQuestionInfo()"
+              style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Points per question</label>
+            <input type="number" id="num-ppq" min="1" max="100" value="1"
+              oninput="updateQuestionInfo()"
+              style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Max Score Override</label>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <input type="number" id="num-questions-override" min="1" max="999" placeholder="—"
+                oninput="updateOverride()"
+                style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+              <span style="font-size:0.8rem;color:var(--muted);line-height:1.4">If set, replaces<br>Q × PPQ<br>for pts calculation</span>
+            </div>
+          </div>
+        </div>
+        <div id="question-info" style="font-size:0.85rem;color:var(--muted);line-height:1.7"></div>
+      </div>
+      <div style="margin-bottom:0.5rem">
+        <div class="prog-bar" style="margin-bottom:0.5rem">
+          <div class="prog-fill" id="setup-progress" style="width:0%"></div>
+        </div>
+        <p id="setup-progress-label" style="font-size:0.8rem;color:var(--muted)">0 / 16 names entered</p>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:1.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="fillDefaults()">Use Default Names</button>
+        <button class="btn btn-primary" onclick="generateTournament()">▶ Generate Tournament</button>
+        <button class="btn btn-secondary btn-sm" onclick="fillDummyScores()">🎲 Fill Dummy Scores</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetAll()">Reset All</button>
+        <button class="btn btn-secondary btn-sm" onclick="showScoringExplainer()">📖 Scores Explained</button>
+      </div>
+      <div id="setup-alert" class="alert" style="display:none;margin-top:1rem"></div>
+
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.4rem">Player Images (OBS Overlay)</label>
+        <p style="font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem;line-height:1.5">Name each image file after the player (e.g. <code style="background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:3px">John.png</code>). A square photo will appear beside each name on the OBS screen.</p>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('player-image-input').click()">🖼️ Upload Images</button>
+          <span id="player-image-count" style="font-size:0.85rem;color:var(--muted)">No images loaded</span>
+          <button class="btn btn-secondary btn-sm" onclick="clearPlayerImages()" id="clear-images-btn" style="display:none">✕ Clear</button>
+        </div>
+        <input type="file" id="player-image-input" accept="image/*" multiple style="display:none" onchange="loadPlayerImages(this)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLAY PAGE ===== -->
+<div id="page-play" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+    <div>
+      <h1 class="grad-text" style="font-size:2.5rem">Match Play</h1>
+      <p style="color:var(--muted);margin-top:0.25rem" id="play-subtitle">Select a round to begin</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="exportFixtures()">⬇ Export Fixtures</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0">⬆ Import Fixtures<input type="file" accept=".xlsx" style="display:none" onchange="importFixtures(this)"></label>
+      <button class="btn btn-secondary btn-sm" onclick="downloadRoundImage(currentRound)">📸 Save Round</button>
+      <button class="btn btn-secondary btn-sm" onclick="if(tournamentGenerated) window.open('obs_overlay.html','_blank')">📺 OBS <span style="font-size:0.6rem;opacity:0.45;letter-spacing:0.03em">↗</span></button>
+    </div>
+  </div>
+
+  <div id="play-alert" class="alert" style="display:none;margin-bottom:1rem"></div>
+  <div class="round-bar" id="round-bar"></div>
+  <div id="play-content"></div>
+</div>
+
+<!-- ===== SCORE SHEET PAGE ===== -->
+<div id="page-scoresheet" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+    <div>
+      <h1 class="grad-text" style="font-size:2.5rem">Score Sheet</h1>
+      <p style="color:var(--muted);margin-top:0.25rem" id="ss-subtitle">Enter each player's score for the selected round</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="ssOpenPaste()">📋 Paste Scores</button>
+      <button class="btn btn-secondary btn-sm" onclick="ssExport()">⬇ Export Scores</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0">⬆ Import Scores<input type="file" accept=".xlsx,.csv" style="display:none" onchange="ssImport(this)"></label>
+      <button class="btn btn-secondary btn-sm" onclick="ssClearRound()">Clear Round</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('play')">View Courts →</button>
+    </div>
+  </div>
+  <div id="ss-alert" class="alert" style="display:none;margin-bottom:1rem"></div>
+  <div class="ss-round-bar" id="ss-round-bar"></div>
+  <div id="ss-content"></div>
+</div>
+
+<!-- ===== LEADERBOARD PAGE ===== -->
+<div id="page-leaderboard" class="page">
+  <div style="margin-bottom:1.5rem">
+    <h1 class="grad-text" style="font-size:2.5rem">Leaderboards</h1>
+  </div>
+
+  <!-- Tab switcher -->
+  <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.5rem">
+    <button id="lb-tab-1" onclick="showLbTab(1)"
+      style="padding:0.6rem 1.4rem;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;cursor:pointer;border:none;background:transparent;color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-2px;font-family:'Barlow Condensed',sans-serif">
+      Main Standings
+    </button>
+    <button id="lb-tab-2" onclick="showLbTab(2)"
+      style="padding:0.6rem 1.4rem;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;font-family:'Barlow Condensed',sans-serif">
+      Individual Stats
+    </button>
+    <button id="lb-tab-3" onclick="showLbTab(3)"
+      style="padding:0.6rem 1.4rem;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;font-family:'Barlow Condensed',sans-serif">
+      Team Stats
+    </button>
+  </div>
+
+  <!-- LB 1: Main — team points (win/difference based) -->
+  <div id="lb-panel-1">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+      <p style="color:var(--muted);font-size:0.85rem;margin:0" id="lb1-desc"></p>
+      <button class="btn btn-secondary btn-sm" onclick="exportLbImage(1)" title="Export as image for sharing">📸 Share Image</button>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="leaderboard-table">
+        <thead><tr>
+          <th style="width:44px">#</th>
+          <th>Player</th>
+          <th style="width:46px" title="Sets played">P</th>
+          <th style="width:46px" title="Wins">W</th>
+          <th style="width:46px" title="Losses">L</th>
+          <th style="width:46px" title="Draws">D</th>
+          <th style="width:52px" title="Not played (dropped out)">N/P</th>
+          <th style="width:64px" title="Tournament points earned">T.Pts</th>
+          <th style="width:64px" title="Points difference (team score for vs against)">+/-</th>
+          <th style="width:64px" title="Individual questions correct (tiebreaker)">Indiv</th>
+        </tr></thead>
+        <tbody id="lb1-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LB 2: Individual raw scores -->
+  <div id="lb-panel-2" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+      <p style="color:var(--muted);font-size:0.85rem;margin:0" id="lb2-desc"></p>
+      <button class="btn btn-secondary btn-sm" onclick="exportLbImage(2)" title="Export as image for sharing">📸 Share Image</button>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="leaderboard-table">
+        <thead><tr>
+          <th style="width:44px">#</th>
+          <th>Player</th>
+          <th style="width:46px" title="Sets played">P</th>
+          <th style="width:46px" title="Wins">W</th>
+          <th style="width:46px" title="Losses">L</th>
+          <th style="width:52px" title="Not played (dropped out)">N/P</th>
+          <th style="width:64px" title="Total individual questions correct">Score</th>
+          <th style="width:64px" title="Max possible score">Max</th>
+          <th style="width:56px" title="Score percentage">%</th>
+        </tr></thead>
+        <tbody id="lb2-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LB 3: Team Stats (combined side score per match) -->
+  <div id="lb-panel-3" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+      <p style="color:var(--muted);font-size:0.85rem;margin:0" id="lb3-desc"></p>
+      <button class="btn btn-secondary btn-sm" onclick="exportLbImage(3)" title="Export as image for sharing">&#128247; Share Image</button>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="leaderboard-table">
+        <thead><tr>
+          <th style="width:44px">#</th>
+          <th>Player</th>
+          <th style="width:46px" title="Sets played">P</th>
+          <th style="width:46px" title="Wins">W</th>
+          <th style="width:46px" title="Losses">L</th>
+          <th style="width:46px" title="Draws">D</th>
+          <th style="width:52px" title="Not played (dropped out)">N/P</th>
+          <th style="width:80px" title="Team points: combined score of both teams on your court each set">Team Pts</th>
+          <th style="width:64px" title="Individual questions correct (tiebreaker)">Indiv</th>
+        </tr></thead>
+        <tbody id="lb3-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FIXTURES PAGE ===== -->
+<div id="page-fixtures" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem">
+    <div>
+      <h1 class="grad-text" style="font-size:2.5rem">Fixture Matrix</h1>
+      <p style="color:var(--muted);margin-top:0.25rem" id="fixtures-subtitle">Shows how many times each pair has played against or alongside each other</p>
+    </div>
+  </div>
+
+  <div class="fixtures-tabs">
+    <button class="fixtures-tab active" id="ftab-vs"  onclick="showFixturesTab('vs')">Played Against</button>
+    <button class="fixtures-tab"        id="ftab-with" onclick="showFixturesTab('with')">Played With</button>
+  </div>
+
+  <div class="fixtures-legend">
+    <span style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.07em">Key:</span>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(39,174,96,0.22)"></div><span>Once ✓</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(0,212,255,0.3)"></div><span>More than once (vs)</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(192,57,43,0.28)"></div><span>More than once (with)</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1)"></div><span>Not yet played</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.04)"></div><span>Same player</span></div>
+  </div>
+
+  <div class="fixtures-panel active" id="fpanel-vs">
+    <div class="matrix-wrap" id="matrix-vs"></div>
+  </div>
+  <div class="fixtures-panel" id="fpanel-with">
+    <div class="matrix-wrap" id="matrix-with"></div>
+  </div>
+</div>
+
+<!-- ===== DROP OUTS PAGE ===== -->
+<div id="page-dropouts" class="page">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem">
+    <div>
+      <h1 class="grad-text" style="font-size:2.5rem">Drop Outs</h1>
+      <p style="color:var(--muted);margin-top:0.25rem">Mark players unavailable for specific rounds. Their partner's score will be doubled for that round.</p>
+    </div>
+  </div>
+  <div id="dropouts-content"></div>
+</div>
+
+<!-- ===== ROUND GRAPHIC OVERLAY ===== -->
+
+<script>
+// ===================== DATA =====================
+let players = ['RumHam','667','LemonHeads','QuiztianoKnowitAll','Jencanto',
+               "Em's a Power Ranger","I Don't Know Any Stevie Wonder",'Smarty Pints',
+               'The Walkers','Suzie Q','Boom Not Cheating Mum',
+               "It's a Trivial Travesty",'Lemurs In Lincolnshire',
+               'The Buckshaw Beast','Titanic Swim Team','KitKat'];
+let ghosts = Array(16).fill(false);
+// dropouts[playerIndex][round] = true means player didn't show for that round
+let dropouts = Array.from({length:16}, () => Array(15).fill(false));
+// extras: up to 4 extra players, each paired with one of the 16 base players
+// extras[i] = { name: string, baseIndex: number (0-15) | null } or null if slot unused
+let extras = [null, null, null, null];
+let schedule = [];
+let scores = {};
+let currentRound = 0;
+let obsLeaderboardMode = false; // when true, OBS overlay shows the leaderboard instead of courts
+let obsCycleMode = false; // when true, OBS overlay auto-cycles through courts one at a time
+let tournamentGenerated = false;
+let numQuestions = 10;
+let pointsPerQuestion = 1; // multiplier: each correct answer = this many points
+let numQuestionsOverride = null; // if set, used instead of numQuestions for pts calculation
+
+// ===================== INIT =====================
+function init() {
+  buildPlayerInputs();
+  buildExtraPlayerInputs();
+  loadState();
+  updateQuestionInfo();
+  if (tournamentGenerated) renderPlayPage();
+}
+
+function updateOverride() {
+  const v = parseInt(document.getElementById('num-questions-override').value);
+  numQuestionsOverride = (!isNaN(v) && v > 0) ? v : null;
+  saveState();
+  updateQuestionInfo();
+}
+
+function updateQuestionInfo() {
+  const n = parseInt(document.getElementById('num-questions').value) || 10;
+  const ppq = parseInt(document.getElementById('num-ppq').value) || 1;
+  numQuestions = n;
+  pointsPerQuestion = ppq;
+  const { max, base } = effectivePot();
+  const overrideActive = numQuestionsOverride != null;
+  const indivMax = n * ppq;
+  document.getElementById('question-info').innerHTML =
+    (overrideActive ? `<span style="color:var(--accent);font-weight:600">Override active: pot = ${max}, base = ${base}</span><br>` : '') +
+    `Max individual score: <strong style="color:var(--text)">${indivMax}</strong> &nbsp;·&nbsp; ` +
+    `Max team score: <strong style="color:var(--text)">${indivMax*2}</strong> &nbsp;·&nbsp; ` +
+    `Total pts pot per set: <strong style="color:var(--text)">${max}</strong><br>` +
+    `Winning team scores: <strong style="color:var(--win)">${base} + difference</strong> &nbsp;·&nbsp; ` +
+    `Losing team: <strong style="color:var(--lose)">${base} − difference</strong> &nbsp;·&nbsp; ` +
+    `Draw: both get <strong style="color:var(--accent)">${base}</strong>`;
+  saveState();
+}
+
+function buildPlayerInputs() {
+  const g = document.getElementById('player-inputs');
+  g.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const isGhost = ghosts[i];
+    const hasExtras = extras.some(e => e !== null);
+    const d = document.createElement('div');
+    d.className = 'player-input' + (isGhost ? ' is-ghost' : '');
+    d.id = `player-row-${i}`;
+    d.innerHTML = `<span class="player-num">${i+1}</span>
+      <input type="text" placeholder="${isGhost ? 'Ghost' : 'Player '+(i+1)}" id="p${i}"
+        value="${isGhost ? 'Ghost' : (players[i]||'')}"
+        ${isGhost ? 'disabled style="color:var(--muted);font-style:italic"' : ''}
+        oninput="updatePlayer(${i}, this.value)" maxlength="30">
+      <button class="ghost-toggle${isGhost?' active':''}" onclick="toggleGhost(${i})"
+        title="${hasExtras ? 'Ghost unavailable when extra players are active' : 'Mark as ghost player'}"
+        ${hasExtras ? 'disabled style="opacity:0.3;cursor:not-allowed"' : ''}>👻</button>`;
+    g.appendChild(d);
+  }
+  updateSetupProgress();
+}
+
+function buildExtraPlayerInputs() {
+  const container = document.getElementById('extra-player-inputs');
+  container.innerHTML = '';
+  // Build list of base indices currently taken by other extras
+  const usedBases = extras.map(e => e ? e.baseIndex : null);
+  for (let i = 0; i < 4; i++) {
+    const ex = extras[i];
+    const row = document.createElement('div');
+    row.className = 'extra-player-row';
+    // Build dropdown options
+    const opts = `<option value="">— none —</option>` +
+      players.map((p, pi) => {
+        const takenByOther = usedBases.some((b, bi) => b === pi && bi !== i);
+        const isGhostSlot = ghosts[pi];
+        return `<option value="${pi}" ${ex && ex.baseIndex===pi ? 'selected' : ''} ${takenByOther||isGhostSlot ? 'disabled' : ''}>${pi+1}. ${p||'Player '+(pi+1)}${isGhostSlot?' (ghost)':''}</option>`;
+      }).join('');
+    row.innerHTML = `
+      <span class="extra-slot-num">E${i+1}</span>
+      <input type="text" placeholder="Extra player name" maxlength="30"
+        value="${ex ? ex.name : ''}"
+        id="extra-name-${i}"
+        oninput="updateExtra(${i},'name',this.value)"
+        onblur="updateExtra(${i},'name',this.value)">
+      <label>pairs with</label>
+      <select onchange="updateExtra(${i},'base',this.value)">
+        ${opts}
+      </select>`;
+    container.appendChild(row);
+  }
+}
+
+function updateExtra(slotIdx, field, value) {
+  if (field === 'name') {
+    // Just update the data — don't rebuild the inputs (would lose focus)
+    if (!extras[slotIdx]) extras[slotIdx] = { name: '', baseIndex: null };
+    extras[slotIdx].name = value; // keep raw value including spaces while typing
+    saveState();
+  } else {
+    const baseIdx = value === '' ? null : parseInt(value);
+    if (baseIdx === null) {
+      if (extras[slotIdx] && !extras[slotIdx].name) extras[slotIdx] = null;
+      else if (extras[slotIdx]) extras[slotIdx].baseIndex = null;
+    } else {
+      if (!extras[slotIdx]) extras[slotIdx] = { name: '', baseIndex: null };
+      extras[slotIdx].baseIndex = baseIdx;
+    }
+    // Disable ghosts when any extras are active
+    const hasExtras = extras.some(e => e !== null && e.baseIndex !== null);
+    if (hasExtras) {
+      const ghostIdx = ghosts.findIndex(g => g);
+      if (ghostIdx !== -1) { ghosts[ghostIdx] = false; players[ghostIdx] = ''; }
+    }
+    rebuildDropoutsForExtras();
+    saveState();
+    buildPlayerInputs();
+    buildExtraPlayerInputs(); // only rebuild on dropdown change, not name typing
+  }
+}
+
+// Ensure dropouts array has entries for all active extra players (indices 16-19)
+function rebuildDropoutsForExtras() {
+  // Ensure we have 20 slots (16 base + 4 extras), initialising new ones
+  while (dropouts.length < 20) dropouts.push(Array(15).fill(false));
+}
+
+
+function toggleGhost(i) {
+  if (!ghosts[i]) {
+    const existing = ghosts.findIndex(g => g);
+    if (existing !== -1 && existing !== i) {
+      if (!confirm(`Player ${existing+1} (${players[existing]}) is already the ghost. Replace with Player ${i+1}?`)) return;
+      ghosts[existing] = false;
+      players[existing] = '';
+    }
+  }
+  ghosts[i] = !ghosts[i];
+  players[i] = ghosts[i] ? 'Ghost' : '';
+  buildPlayerInputs();
+  saveState();
+}
+
+function updatePlayer(i, val) {
+  players[i] = val.trim();
+  updateSetupProgress();
+  saveState();
+}
+
+function loadPlayerImages(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  let imgs = {};
+  try { imgs = JSON.parse(localStorage.getItem('rr_player_images') || '{}'); } catch(e) {}
+  const promises = files.map(file => new Promise(resolve => {
+    const name = file.name.replace(/\.[^.]+$/, '').trim();
+    const reader = new FileReader();
+    reader.onload = e => { imgs[name] = e.target.result; resolve(); };
+    reader.readAsDataURL(file);
+  }));
+  Promise.all(promises).then(() => {
+    localStorage.setItem('rr_player_images', JSON.stringify(imgs));
+    updatePlayerImageCount();
+    input.value = '';
+  });
+}
+
+function clearPlayerImages() {
+  localStorage.removeItem('rr_player_images');
+  updatePlayerImageCount();
+}
+
+function updatePlayerImageCount() {
+  let imgs = {};
+  try { imgs = JSON.parse(localStorage.getItem('rr_player_images') || '{}'); } catch(e) {}
+  const count = Object.keys(imgs).length;
+  const el = document.getElementById('player-image-count');
+  const btn = document.getElementById('clear-images-btn');
+  if (el) el.textContent = count ? count + ' image' + (count !== 1 ? 's' : '') + ' loaded' : 'No images loaded';
+  if (btn) btn.style.display = count ? '' : 'none';
+}
+
+function getPlayerCanvasImg(name, playerImgs) {
+  if (!playerImgs || !name) return null;
+  if (playerImgs[name]) return playerImgs[name];
+  const lower = name.toLowerCase();
+  for (const [k, v] of Object.entries(playerImgs)) {
+    if (k.toLowerCase() === lower) return v;
+  }
+  return null;
+}
+
+function updateSetupProgress() {
+  const filled = players.filter((p,i) => p || ghosts[i]).length;
+  document.getElementById('setup-progress').style.width = (filled/16*100)+'%';
+  const ghostCount = ghosts.filter(Boolean).length;
+  const suffix = ghostCount > 0 ? ` (${ghostCount} ghost${ghostCount>1?'s':''})` : '';
+  document.getElementById('setup-progress-label').textContent = `${filled} / 16 names entered${suffix}`;
+}
+
+function fillDefaults() {
+  const defaults = ['RumHam','667','LemonHeads','QuiztianoKnowitAll','Jencanto',
+                    "Em's a Power Ranger","I Don't Know Any Stevie Wonder",'Smarty Pints',
+                    'The Walkers','Suzie Q','Boom Not Cheating Mum',
+                    "It's a Trivial Travesty",'Lemurs In Lincolnshire',
+                    'The Buckshaw Beast','Titanic Swim Team','KitKat'];
+  for (let i = 0; i < 16; i++) {
+    players[i] = defaults[i];
+    ghosts[i] = false;
+  }
+  buildPlayerInputs();
+  saveState();
+}
+
+// ===================== SCHEDULE GENERATION =====================
+function generateTournament() {
+  const empty = players.findIndex((p,i) => !p && !ghosts[i]);
+  if (empty !== -1) {
+    const a = document.getElementById('setup-alert');
+    a.textContent = `Player ${empty+1} has no name. Please fill all 16 names (or use Default Names).`;
+    a.style.display = 'block';
+    setTimeout(()=>a.style.display='none', 4000);
+    return;
+  }
+  document.getElementById('setup-alert').style.display='none';
+  numQuestions = parseInt(document.getElementById('num-questions').value) || 10;
+
+  schedule = buildSchedule16();
+  scores = {};
+  for(let r=0;r<15;r++){
+    scores[r]={};
+    for(let c=0;c<4;c++) scores[r][c]={a1:'',a2:'',b1:'',b2:''};
+  }
+  tournamentGenerated = true;
+  currentRound = 0;
+  saveState();
+  showPage('play');
+  renderPlayPage();
+}
+
+function buildSchedule16() {
+  // Mathematically perfect W(16) Whist Tournament schedule.
+  // Every player partners every other player EXACTLY ONCE across 15 rounds.
+  // Every player opposes every other player EXACTLY TWICE across 15 rounds.
+  // Generated from the verified starter: T0=[15,0;1,2], T1=[3,6;9,11], T2=[4,13;8,12], T3=[5,10;7,14]
+  // using cyclic rotation in Z15 with court shuffles applied for variety.
+  return [
+    [ // Round 1
+      { teamA:[15,0], teamB:[1,2] },
+      { teamA:[3,6], teamB:[9,11] },
+      { teamA:[4,13], teamB:[8,12] },
+      { teamA:[5,10], teamB:[7,14] }
+    ],
+    [ // Round 2
+      { teamA:[6,11], teamB:[8,0] },
+      { teamA:[15,1], teamB:[2,3] },
+      { teamA:[4,7], teamB:[10,12] },
+      { teamA:[5,14], teamB:[9,13] }
+    ],
+    [ // Round 3
+      { teamA:[6,0], teamB:[10,14] },
+      { teamA:[7,12], teamB:[9,1] },
+      { teamA:[15,2], teamB:[3,4] },
+      { teamA:[5,8], teamB:[11,13] }
+    ],
+    [ // Round 4
+      { teamA:[6,9], teamB:[12,14] },
+      { teamA:[7,1], teamB:[11,0] },
+      { teamA:[8,13], teamB:[10,2] },
+      { teamA:[15,3], teamB:[4,5] }
+    ],
+    [ // Round 5
+      { teamA:[8,2], teamB:[12,1] },
+      { teamA:[15,4], teamB:[5,6] },
+      { teamA:[9,14], teamB:[11,3] },
+      { teamA:[7,10], teamB:[13,0] }
+    ],
+    [ // Round 6
+      { teamA:[8,11], teamB:[14,1] },
+      { teamA:[10,0], teamB:[12,4] },
+      { teamA:[15,5], teamB:[6,7] },
+      { teamA:[9,3], teamB:[13,2] }
+    ],
+    [ // Round 7
+      { teamA:[11,1], teamB:[13,5] },
+      { teamA:[9,12], teamB:[0,2] },
+      { teamA:[10,4], teamB:[14,3] },
+      { teamA:[15,6], teamB:[7,8] }
+    ],
+    [ // Round 8
+      { teamA:[15,7], teamB:[8,9] },
+      { teamA:[11,5], teamB:[0,4] },
+      { teamA:[10,13], teamB:[1,3] },
+      { teamA:[12,2], teamB:[14,6] }
+    ],
+    [ // Round 9
+      { teamA:[13,3], teamB:[0,7] },
+      { teamA:[11,14], teamB:[2,4] },
+      { teamA:[15,8], teamB:[9,10] },
+      { teamA:[12,6], teamB:[1,5] }
+    ],
+    [ // Round 10
+      { teamA:[13,7], teamB:[2,6] },
+      { teamA:[14,4], teamB:[1,8] },
+      { teamA:[12,0], teamB:[3,5] },
+      { teamA:[15,9], teamB:[10,11] }
+    ],
+    [ // Round 11
+      { teamA:[13,1], teamB:[4,6] },
+      { teamA:[15,10], teamB:[11,12] },
+      { teamA:[14,8], teamB:[3,7] },
+      { teamA:[0,5], teamB:[2,9] }
+    ],
+    [ // Round 12
+      { teamA:[15,11], teamB:[12,13] },
+      { teamA:[0,9], teamB:[4,8] },
+      { teamA:[1,6], teamB:[3,10] },
+      { teamA:[14,2], teamB:[5,7] }
+    ],
+    [ // Round 13
+      { teamA:[1,10], teamB:[5,9] },
+      { teamA:[0,3], teamB:[6,8] },
+      { teamA:[2,7], teamB:[4,11] },
+      { teamA:[15,12], teamB:[13,14] }
+    ],
+    [ // Round 14
+      { teamA:[2,11], teamB:[6,10] },
+      { teamA:[15,13], teamB:[14,0] },
+      { teamA:[1,4], teamB:[7,9] },
+      { teamA:[3,8], teamB:[5,12] }
+    ],
+    [ // Round 15
+      { teamA:[15,14], teamB:[0,1] },
+      { teamA:[4,9], teamB:[6,13] },
+      { teamA:[3,12], teamB:[7,11] },
+      { teamA:[2,5], teamB:[8,10] }
+    ]
+  ];
+}
+
+// ===================== PLAY PAGE =====================
+function renderPlayPage() {
+  if(!tournamentGenerated){ document.getElementById('play-content').innerHTML='<div class="alert">Please set up and generate the tournament first.</div>'; return; }
+  const rb = document.getElementById('round-bar');
+  rb.innerHTML = '';
+  for(let r=0;r<15;r++){
+    const b = document.createElement('button');
+    b.className = 'round-btn' + (r===currentRound?' active':'') + (isRoundComplete(r)&&r!==currentRound?' complete':'');
+    b.textContent = r+1;
+    b.onclick = (()=>{const rr=r; return ()=>selectRound(rr);})();
+    rb.appendChild(b);
+  }
+  rb.appendChild(makeLbToggleBtn());
+  rb.appendChild(makeCycleToggleBtn());
+  document.getElementById('play-subtitle').textContent = `Round ${currentRound+1} of 15`;
+  renderRound(currentRound);
+}
+
+function selectRound(r) {
+  currentRound = r;
+  ssRound = r;
+  saveState();
+  renderPlayPage();
+}
+
+function isRoundComplete(r) {
+  if(!scores[r]||!schedule[r]) return false;
+  for(let c=0;c<4;c++){
+    const s=scores[r][c];
+    const m=schedule[r][c];
+    const slots = [
+      [m.teamA[0],'a1','ea1'], [m.teamA[1],'a2','ea2'],
+      [m.teamB[0],'b1','eb1'], [m.teamB[1],'b2','eb2']
+    ];
+    for(const [pi, key, eKey] of slots) {
+      if(isSlotAbsent(pi,r)) continue; // fully absent — skip
+      // Base player must have a score unless they dropped out
+      if(!isAbsent(pi,r) && (s[key]==='' || s[key]===undefined)) return false;
+      // Extra score is optional — missing means base played solo that round
+    }
+  }
+  return true;
+}
+
+function renderRound(r) {
+  const content = document.getElementById('play-content');
+  const round = schedule[r];
+  let html = `<div class="courts-grid">`;
+  for(let c=0;c<4;c++){
+    const match = round[c];
+    const sc = scores[r][c];
+    const piA1=match.teamA[0], piA2=match.teamA[1], piB1=match.teamB[0], piB2=match.teamB[1];
+    const pA1=players[piA1], pA2=players[piA2], pB1=players[piB1], pB2=players[piB2];
+
+    // Extra player slots
+    const exA1=extraForBase(piA1), exA2=extraForBase(piA2), exB1=extraForBase(piB1), exB2=extraForBase(piB2);
+    const exNameA1=exA1!==null?extras[exA1-16].name:'', exNameA2=exA2!==null?extras[exA2-16].name:'';
+    const exNameB1=exB1!==null?extras[exB1-16].name:'', exNameB2=exB2!==null?extras[exB2-16].name:'';
+
+    const abA1=isSlotAbsent(piA1,r), abA2=isSlotAbsent(piA2,r), abB1=isSlotAbsent(piB1,r), abB2=isSlotAbsent(piB2,r);
+    const doA1=dropouts[piA1][r], doA2=dropouts[piA2][r], doB1=dropouts[piB1][r], doB2=dropouts[piB2][r];
+
+    const rawA1=abA1?0:sc.a1, rawA2=abA2?0:sc.a2, rawB1=abB1?0:sc.b1, rawB2=abB2?0:sc.b2;
+    const exRaw=k=>sc[k]!==undefined&&sc[k]!==null&&sc[k]!==''?sc[k]:'';
+    const rawEA1=exA1!==null?exRaw('ea1'):'', rawEA2=exA2!==null?exRaw('ea2'):'';
+    const rawEB1=exB1!==null?exRaw('eb1'):'', rawEB2=exB2!==null?exRaw('eb2'):'';
+
+    const sA=teamTotal(piA1,piA2,rawA1,rawA2,r,rawEA1,rawEA2);
+    const sB=teamTotal(piB1,piB2,rawB1,rawB2,r,rawEB1,rawEB2);
+
+    const forcedDraw=(abA1&&abA2)||(abB1&&abB2)||
+      (ghosts[piA1]&&doA2)||(ghosts[piA2]&&doA1)||
+      (ghosts[piB1]&&doB2)||(ghosts[piB2]&&doB1);
+
+    const slotFilled=(pi,rawBase,rawEx,eIdx)=>{
+      if(isSlotAbsent(pi,r)) return true;
+      if(!isAbsent(pi,r) && (rawBase===''||rawBase===undefined)) return false;
+      return true; // extra score optional — missing means base plays solo
+    };
+    const aFilled=slotFilled(piA1,rawA1,rawEA1,exA1)&&slotFilled(piA2,rawA2,rawEA2,exA2);
+    const bFilled=slotFilled(piB1,rawB1,rawEB1,exB1)&&slotFilled(piB2,rawB2,rawEB2,exB2);
+    const allFilled=aFilled&&bFilled;
+
+    const {tpA,tpB}=allFilled?(forcedDraw?{tpA:effectivePot().base,tpB:effectivePot().base}:calcBothPts(sA,sB)):{tpA:null,tpB:null};
+    const dispTpA=forcedDraw&&allFilled?effectivePot().base:tpA;
+    const dispTpB=forcedDraw&&allFilled?effectivePot().base:tpB;
+    const aClass=allFilled&&!forcedDraw?(sA>sB?'win':sA<sB?'lose':''):'';
+    const bClass=allFilled&&!forcedDraw?(sB>sA?'win':sB<sA?'lose':''):'';
+    const tpColorA=allFilled?(forcedDraw?'var(--accent)':sA>sB?'var(--win)':sA<sB?'var(--lose)':'var(--accent)'):'var(--accent)';
+    const tpColorB=allFilled?(forcedDraw?'var(--accent)':sB>sA?'var(--win)':sB<sA?'var(--lose)':'var(--accent)'):'var(--accent)';
+    const showX2A=(abA1||abA2)&&!(abA1&&abA2);
+    const showX2B=(abB1||abB2)&&!(abB1&&abB2);
+
+    // Display score for a slot: show slot score (averaged if extra present), or markers
+    const slotDisp=(pi,raw,rawEx,eIdx,isDo)=>{
+      if(ghosts[pi]) return '👻';
+      if(isSlotAbsent(pi,r)) return '—';
+      if(!isAbsent(pi,r) && (raw===''||raw===undefined)) return null; // base score not entered yet
+      const score = getSlotScore(pi, r, raw, rawEx);
+      // Show "avg" label only when both base and extra are genuinely present and scored
+      const extraIdx = extraForBase(pi);
+      const bothScored = extraIdx!==null && !isExtraAbsent(extraIdx,r) && !isAbsent(pi,r)
+                         && rawEx!==''&&rawEx!==undefined && raw!==''&&raw!==undefined;
+      if(bothScored){
+        return `${score}<span style="font-size:0.6rem;color:var(--muted);margin-left:2px">avg</span>`;
+      }
+      return score;
+    };
+    const dispA1=slotDisp(piA1,rawA1,rawEA1,exA1,doA1);
+    const dispA2=slotDisp(piA2,rawA2,rawEA2,exA2,doA2);
+    const dispB1=slotDisp(piB1,rawB1,rawEB1,exB1,doB1);
+    const dispB2=slotDisp(piB2,rawB2,rawEB2,exB2,doB2);
+
+    // Build a player row with optional extra sub-row
+    const playerRowHtml=(name,exName,disp,ab,isDo,eIdx,eAbsent)=>{
+      const tag=isDo?'<span style="font-size:0.65rem;color:var(--lose)">(out)</span>':
+                 ab&&!isDo?'':'';
+      return `<div style="display:flex;align-items:center;gap:0.4rem">
+        <span class="player-badge" style="flex:1;${ab?'color:var(--muted);font-style:italic':''}">
+          ${name}${isDo?' <span style="font-size:0.65rem;color:var(--lose)">(out)</span>':''}
+          ${exName&&!eAbsent?`<span style="font-size:0.65rem;color:var(--accent);margin-left:3px">+${exName}</span>`:''}
+          ${exName&&eAbsent?`<span style="font-size:0.65rem;color:var(--lose);margin-left:3px">+${exName}(out)</span>`:''}
+        </span>
+        <span class="player-badge" style="min-width:2.2rem;text-align:center;font-weight:700;${disp!==null?'':'color:var(--muted)'}">${disp!==null?disp:'—'}</span>
+      </div>`;
+    };
+
+    html += `<div class="court-card">
+      <div class="court-header">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="1" width="18" height="18" rx="2" stroke="white" stroke-width="1.5"/><line x1="1" y1="10" x2="19" y2="10" stroke="white" stroke-width="1"/><line x1="10" y1="1" x2="10" y2="19" stroke="white" stroke-width="1"/><rect x="3" y="3" width="5" height="5" stroke="rgba(255,255,255,0.4)" stroke-width="0.5" fill="none"/></svg>
+        <span class="court-label">Court ${c+1}</span>
+        ${forcedDraw&&allFilled?`<span style="margin-left:auto;font-size:0.7rem;background:rgba(79,195,247,0.15);color:var(--accent);border-radius:4px;padding:2px 6px">Forced Draw</span>`:''}
+      </div>
+      <div class="court-body">
+        <div class="match-teams">
+          <div class="team-col">
+            <span class="team-side-label">Team A</span>
+            ${playerRowHtml(pA1,exNameA1,dispA1,abA1,doA1,exA1,exA1!==null&&isExtraAbsent(exA1,r))}
+            ${playerRowHtml(pA2,exNameA2,dispA2,abA2,doA2,exA2,exA2!==null&&isExtraAbsent(exA2,r))}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-top:0.3rem;padding-top:0.3rem;border-top:1px solid var(--border)">
+              <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted)">Total${showX2A?'&nbsp;×2':''}</span>
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;color:${aClass==='win'?'var(--win)':aClass==='lose'?'var(--lose)':'var(--text)'}">${aFilled?sA:'—'}</span>
+            </div>
+            ${dispTpA!==null?`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.8rem;color:${tpColorA};line-height:1;text-align:right;margin-top:2px">${dispTpA} <span style="font-size:0.85rem">PTS</span></div>`:''}
+          </div>
+          <span class="vs-label">VS</span>
+          <div class="team-col">
+            <span class="team-side-label">Team B</span>
+            ${playerRowHtml(pB1,exNameB1,dispB1,abB1,doB1,exB1,exB1!==null&&isExtraAbsent(exB1,r))}
+            ${playerRowHtml(pB2,exNameB2,dispB2,abB2,doB2,exB2,exB2!==null&&isExtraAbsent(exB2,r))}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-top:0.3rem;padding-top:0.3rem;border-top:1px solid var(--border)">
+              <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted)">Total${showX2B?'&nbsp;×2':''}</span>
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;color:${bClass==='win'?'var(--win)':bClass==='lose'?'var(--lose)':'var(--text)'}">${bFilled?sB:'—'}</span>
+            </div>
+            ${dispTpB!==null?`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.8rem;color:${tpColorB};line-height:1;text-align:right;margin-top:2px">${dispTpB} <span style="font-size:0.85rem">PTS</span></div>`:''}
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:0.75rem 0">
+        <div style="text-align:center;padding:0.4rem 0">
+          ${!allFilled
+            ?`<div style="font-size:0.8rem;color:var(--muted)">Enter scores on the Score Sheet tab</div>`
+            :forcedDraw
+            ?`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent);letter-spacing:0.05em">Forced Draw (absent partner)</div>`
+            :sA>sB
+            ?`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.3rem;color:var(--win);letter-spacing:0.05em">Team A Wins</div>`
+            :sB>sA
+            ?`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.3rem;color:var(--win);letter-spacing:0.05em">Team B Wins</div>`
+            :`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent);letter-spacing:0.05em">Draw</div>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }
+  html += '</div>';
+  content.innerHTML = html;
+}
+
+
+function parseNum(v) { const n = parseInt(v); return isNaN(n)?0:n; }
+
+// Returns the extra player slot index (16-19) for a given base player index, or null
+function extraForBase(baseIdx) {
+  for (let i = 0; i < 4; i++) {
+    if (extras[i] && extras[i].baseIndex === baseIdx) return i + 16;
+  }
+  return null;
+}
+
+// Returns true if a base player (0-15) is absent for a given round
+// pi is always a base player index (0-15) here
+function isAbsent(pi, r) {
+  if (ghosts[pi]) return true;
+  if (r !== undefined && dropouts[pi] && dropouts[pi][r]) return true;
+  return false;
+}
+
+// Returns true if an extra player (index 16-19) is absent for a given round
+function isExtraAbsent(extraIdx, r) {
+  return r !== undefined && dropouts[extraIdx] && dropouts[extraIdx][r];
+}
+
+// Get the effective score for a base player slot in a given round.
+// If the base player has an extra paired, their two raw scores are averaged (floor).
+// Drop-out rules:
+//   both present   → floor((base + extra) / 2)
+//   extra absent   → base score as-is
+//   base absent, extra present → extra score as-is (extra acts as base)
+//   both absent    → treat as fully absent (caller handles via isAbsent)
+// rawBase: raw score value for the base player slot
+// rawExtra: raw score value for the extra player slot (or '' if no extra)
+function getSlotScore(pi, r, rawBase, rawExtra) {
+  const extraIdx = extraForBase(pi);
+  if (extraIdx === null) {
+    return parseNum(rawBase);
+  }
+  const baseAbsent = isAbsent(pi, r);
+  const extraAbs   = isExtraAbsent(extraIdx, r);
+  // Also treat a blank/missing extra score as "extra not playing this round"
+  const extraScoreMissing = (rawExtra === '' || rawExtra === undefined || rawExtra === null);
+
+  if (baseAbsent && !extraAbs && !extraScoreMissing) {
+    return parseNum(rawExtra);
+  }
+  if (baseAbsent) {
+    return 0; // base absent, extra also absent or no score
+  }
+  if (extraAbs || extraScoreMissing) {
+    return parseNum(rawBase); // extra not playing, base plays solo
+  }
+  // Both present and both have scores — average, floor
+  return Math.floor((parseNum(rawBase) + parseNum(rawExtra)) / 2);
+}
+
+// Returns true if a slot is completely absent (no one available to play)
+function isSlotAbsent(pi, r) {
+  if (!isAbsent(pi, r)) return false; // base is present
+  const extraIdx = extraForBase(pi);
+  if (extraIdx === null) return true;  // no extra, base is gone → absent
+  return isExtraAbsent(extraIdx, r);  // both must be absent
+}
+
+function teamTotal(playerIdx0, playerIdx1, rawScore0, rawScore1, r, rawExtra0, rawExtra1) {
+  const ab0 = isSlotAbsent(playerIdx0, r), ab1 = isSlotAbsent(playerIdx1, r);
+  if (ab0 && ab1) return 0;
+  const s0 = getSlotScore(playerIdx0, r, rawScore0, rawExtra0 !== undefined ? rawExtra0 : '');
+  const s1 = getSlotScore(playerIdx1, r, rawScore1, rawExtra1 !== undefined ? rawExtra1 : '');
+  if (ab0) return s1 * 2;
+  if (ab1) return s0 * 2;
+  return s0 + s1;
+}
+
+// Is this score slot a permanent ghost? (ghost scores are always 0 and can't be entered)
+function isGhost(pi) { return !!ghosts[pi]; }
+
+function setScore(r, c, key, val) {
+  scores[r][c][key] = val === '' ? '' : val;
+  saveState();
+  renderRound(r);
+  // Update round btn complete state
+  const btns = document.querySelectorAll('.round-btn');
+  if(btns[r]) btns[r].classList.toggle('complete', isRoundComplete(r) && r!==currentRound);
+  updateLeaderboard();
+}
+
+function setExtraScore(r, c, key, extraSlotIdx, val) {
+  // scores[r][c] stores extra scores under keys like 'ea1','ea2','eb1','eb2'
+  const eKey = 'e' + key; // e.g. 'a1' → 'ea1'
+  scores[r][c][eKey] = val === '' ? '' : val;
+  saveState();
+  renderRound(r);
+  const btns = document.querySelectorAll('.round-btn');
+  if(btns[r]) btns[r].classList.toggle('complete', isRoundComplete(r) && r!==currentRound);
+  updateLeaderboard();
+}
+
+
+// ===================== SCORING FORMULA =====================
+// Tournament points per set:
+//   Total pot = effectiveQ * 4 (always fully distributed)
+//   Winner gets their team score + opponent's team score (i.e. full pot) capped, loser gets remainder
+//   More precisely: winnerPts = clamp(base + diff, 0, max), loserPts = max - winnerPts
+//   Where base = effectiveQ*2, diff = winnerScore - loserScore, max = effectiveQ*4
+//   effectiveQ = numQuestionsOverride if set, else numQuestions × pointsPerQuestion
+function effectivePot() {
+  // Returns {max, base} for pts calculation.
+  // If override is set: override IS the total pot, base = pot/2.
+  // Otherwise: pot = numQuestions * pointsPerQuestion * 4, base = numQuestions * pointsPerQuestion * 2.
+  if (numQuestionsOverride != null && numQuestionsOverride > 0) {
+    return { max: numQuestionsOverride, base: numQuestionsOverride / 2 };
+  }
+  const indivMax = numQuestions * pointsPerQuestion;
+  return { max: indivMax * 4, base: indivMax * 2 };
+}
+
+function calcTournamentPts(teamScore, oppScore) {
+  const { max, base } = effectivePot();
+  const diff = teamScore - oppScore;
+  const raw = base + diff;
+  const myPts = Math.min(Math.max(raw, 0), max);
+  return myPts;
+}
+
+function calcBothPts(sA, sB) {
+  const { max } = effectivePot();
+  const tpA = calcTournamentPts(sA, sB);
+  const tpB = max - tpA;
+  return { tpA, tpB };
+}
+
+// ===================== LEADERBOARD =====================
+let currentLbTab = 1;
+
+// ── Americana screenprint helpers for exported images ──
+const KZ={ink:'#17110D',paper:'#F3E6C0',paper2:'#FBF3DA',teal:'#1E6F7C',tomato:'#D9381E',red:'#B52A12',mustard:'#F4B731',green:'#1E7B4A',lose:'#B3271A'};
+const kzDisp=px=>`${px}px "Alfa Slab One", Georgia, serif`;
+const kzBody=(px,w)=>`${w||700} ${px}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
+async function kzLoadFonts(){try{await Promise.all([document.fonts.load('20px "Alfa Slab One"'),document.fonts.load('600 20px "Barlow Condensed"'),document.fonts.load('700 20px "Barlow Condensed"'),document.fonts.load('800 20px "Barlow Condensed"')]);}catch(e){}}
+function kzBackdrop(ctx,W,H,logoImg){
+  ctx.fillStyle=KZ.teal; ctx.fillRect(0,0,W,H);
+  const ox=W*0.88, oy=-H*0.08, R=Math.hypot(W,H)*1.3, st=Math.PI/36;
+  ctx.fillStyle='#247C8B';
+  for(let a=0;a<Math.PI*2;a+=st*2){ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,R,a,a+st);ctx.closePath();ctx.fill();}
+  if(logoImg){const tW=180,tH=Math.round(180*logoImg.naturalHeight/logoImg.naturalWidth)||180;ctx.globalAlpha=0.07;for(let ty=0;ty<H;ty+=tH)for(let tx=0;tx<W;tx+=tW)ctx.drawImage(logoImg,tx,ty,tW,tH);ctx.globalAlpha=1;}
+}
+function kzBox(ctx,x,y,w,h,fill,lw,sh,r){
+  const rr=r==null?6:r;
+  const path=(px,py)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,w,h,rr);else ctx.rect(px,py,w,h);};
+  if(sh){ctx.fillStyle=KZ.ink;path(x+sh,y+sh);ctx.fill();}
+  ctx.fillStyle=fill;path(x,y);ctx.fill();
+  if(lw){ctx.strokeStyle=KZ.ink;ctx.lineWidth=lw;path(x,y);ctx.stroke();}
+}
+function kzText(ctx,t,x,y,font,fill,align,shadow){
+  ctx.font=font; ctx.textAlign=align||'left';
+  if(shadow){ctx.fillStyle=KZ.ink;ctx.fillText(t,x+shadow,y+shadow);}
+  ctx.fillStyle=fill; ctx.fillText(t,x,y);
+}
+
+// ── Shared leaderboard canvas builder ───────────────────────────────────
+function buildLeaderboardCanvas(tab, logoImg) {
+  const isLB1 = tab === 1, isLB3 = tab === 3;
+  const tbody = document.getElementById(isLB1 ? 'lb1-body' : (isLB3 ? 'lb3-body' : 'lb2-body'));
+  const thead = tbody ? tbody.closest('table').querySelector('thead') : null;
+  if(!tbody||!thead) return null;
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  if(!rows.length) return null;
+
+  const headerCells = Array.from(thead.querySelectorAll('th')).map(th=>th.textContent.trim());
+  const dataRows = rows.map(tr=>Array.from(tr.querySelectorAll('td')).map(td=>td.textContent.trim()));
+
+  const SCALE=2, MARGIN=28, ROW_H=48, HEADER_H=52, TITLE_H=72, FOOTER_H=40;
+  const cols=headerCells.length, nameColW=280, otherColW=60;
+  const totalW = 52+nameColW+(cols-2)*otherColW+MARGIN*2;
+  const totalH = TITLE_H+HEADER_H+dataRows.length*ROW_H+FOOTER_H+MARGIN*2;
+
+  const c = document.createElement('canvas');
+  c.width=totalW*SCALE; c.height=totalH*SCALE;
+  const ctx=c.getContext('2d');
+  ctx.scale(SCALE,SCALE);
+
+  kzBackdrop(ctx,totalW,totalH,logoImg);
+
+  ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,totalW,MARGIN+TITLE_H-4); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,MARGIN+TITLE_H-4,totalW,4);
+  let y=MARGIN;
+  kzText(ctx,'AMERICANO',totalW/2,y+34,kzDisp(34),KZ.mustard,'center',3);
+  kzText(ctx,isLB1?'Main Standings':isLB3?'Team Stats':'Individual Stats',totalW/2,y+60,kzBody(21,800),KZ.paper2,'center',2);
+  y+=TITLE_H;
+
+  const colXs=[MARGIN, MARGIN+52];
+  for(let i=2;i<cols;i++) colXs.push(MARGIN+52+nameColW+(i-2)*otherColW);
+  const colWidths=[52,nameColW,...Array(cols-2).fill(otherColW)];
+  const sheetW=totalW-MARGIN*2;
+
+  // paper sheet with ink keyline and hard shadow
+  kzBox(ctx,MARGIN,y,sheetW,HEADER_H+dataRows.length*ROW_H,KZ.paper2,3,5,0);
+
+  // Header
+  ctx.fillStyle=KZ.ink; ctx.fillRect(MARGIN,y,sheetW,HEADER_H);
+  headerCells.forEach((h,i)=>{
+    ctx.font=kzBody(16,800); ctx.fillStyle=KZ.mustard;
+    ctx.textAlign=i===1?'left':'center';
+    ctx.fillText(h.toUpperCase(), i===1?colXs[i]+8:colXs[i]+colWidths[i]/2, y+HEADER_H/2+6);
+  });
+  y+=HEADER_H;
+
+  // Rows
+  const rankColours=['#F4B731','#CFC8B8','#C98A4B','#E6D6A6'];
+  dataRows.forEach((row,ri)=>{
+    ctx.fillStyle=ri%2===0?KZ.paper2:KZ.paper;
+    ctx.fillRect(MARGIN+1.5,y,sheetW-3,ROW_H);
+    if(ri<dataRows.length-1){
+      ctx.strokeStyle='rgba(23,17,13,0.25)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(MARGIN,y+ROW_H); ctx.lineTo(totalW-MARGIN,y+ROW_H); ctx.stroke();
+    }
+    row.forEach((cell,i)=>{
+      const cx=i===1?colXs[i]+8:colXs[i]+colWidths[i]/2;
+      const cy=y+ROW_H/2+6;
+      ctx.textAlign=i===1?'left':'center';
+      if(i===0){
+        kzBox(ctx,colXs[i]+6,y+ROW_H/2-13,40,26,ri<4?rankColours[ri]:'#E6D6A6',2,0,5);
+        ctx.font=kzBody(18,800); ctx.fillStyle=KZ.ink; ctx.textAlign='center';
+        ctx.fillText(cell,colXs[i]+26,cy);
+      } else if(i===1){
+        ctx.font=kzBody(20,700); ctx.fillStyle=KZ.ink;
+        ctx.fillText(cell.length>28?cell.slice(0,27)+'…':cell,cx,cy);
+      } else {
+        let colour='#47392A';
+        const hdr=headerCells[i].toUpperCase();
+        if(hdr==='W') colour=KZ.green;
+        else if(hdr==='L') colour=KZ.lose;
+        else if(hdr==='T.PTS'||hdr==='SCORE'||hdr==='TEAM PTS') colour=KZ.red;
+        else if(hdr==='N/P'&&cell!=='—') colour=KZ.lose;
+        else if(hdr==='+/-'||hdr==='+/−') colour=cell.startsWith('+')||(!cell.startsWith('-')&&cell!=='0'&&cell!=='')?KZ.green:KZ.lose;
+        else if(hdr==='%') colour=parseInt(cell)>=50?KZ.green:KZ.lose;
+        ctx.font=kzBody(18,700); ctx.fillStyle=colour;
+        ctx.fillText(cell,cx,cy);
+      }
+    });
+    y+=ROW_H;
+  });
+
+  // Footer
+  y+=30;
+  ctx.fillStyle=KZ.tomato; ctx.fillRect(0,y-30,totalW,4); ctx.fillStyle=KZ.ink; ctx.fillRect(0,y-26,totalW,totalH-(y-26));
+  kzText(ctx,'Smartphone Quiz Knights  ·  Americano Tournament  ·  '+new Date().toLocaleDateString(),totalW/2,y,kzBody(16,700),KZ.paper2,'center',1.5);
+
+  return c;
+}
+
+function exportLbImage(tab) {
+  const tbody = document.getElementById(tab===1?'lb1-body':tab===3?'lb3-body':'lb2-body');
+  if(!tbody||!tbody.querySelectorAll('tr').length){alert('No leaderboard data yet.');return;}
+
+  const logoSrc=getLogoSrc();
+  const doExport=async(logoImg)=>{
+    await kzLoadFonts();
+    const dateStr=new Date().toISOString().slice(0,10);
+
+    // Pre-load player images for canvas rendering
+    const _piRaw=JSON.parse(localStorage.getItem('rr_player_images')||'{}')||{};
+    const _playerImgs={};
+    await Promise.all(Object.entries(_piRaw).map(([n,src])=>new Promise(res=>{
+      const i=new Image();i.onload=()=>{_playerImgs[n]=i;res();};i.onerror=()=>res();i.src=src;
+    })));
+
+    if(typeof JSZip==='undefined'){
+      // No JSZip — just download this tab's image
+      const canvas=buildLeaderboardCanvas(tab,logoImg);
+      if(!canvas) return;
+      const link=document.createElement('a');
+      link.download=`americano_${tab===1?'standings':tab===3?'teamstats':'individual'}_${dateStr}.png`;
+      link.href=canvas.toDataURL('image/png'); link.click();
+      return;
+    }
+
+    const zip=new JSZip();
+
+    // Leaderboard canvases
+    const c1=buildLeaderboardCanvas(1,logoImg);
+    const c2=buildLeaderboardCanvas(2,logoImg);
+    const c3=buildLeaderboardCanvas(3,logoImg);
+    if(c1) zip.file(`images/americano_standings_${dateStr}.png`, c1.toDataURL('image/png').split(',')[1],{base64:true});
+    if(c2) zip.file(`images/americano_individual_${dateStr}.png`, c2.toDataURL('image/png').split(',')[1],{base64:true});
+    if(c3) zip.file(`images/americano_teamstats_${dateStr}.png`, c3.toDataURL('image/png').split(',')[1],{base64:true});
+
+    // All 15 round images
+    const roundCanvases=[];
+    for(let ri=0;ri<15;ri++){
+      const rc=buildRoundCanvas(ri,logoImg,_playerImgs);
+      roundCanvases.push(rc);
+      if(rc) zip.file(`images/rounds/americano_round_${ri+1}.png`,rc.toDataURL('image/png').split(',')[1],{base64:true});
+    }
+
+    // Excel exports
+    if(tournamentGenerated){
+      try{
+        const fixWb=buildFixturesWorkbook();
+        const fixData=XLSX.write(fixWb,{bookType:'xlsx',type:'binary'});
+        const fixBuf=new Uint8Array(fixData.length);
+        for(let i=0;i<fixData.length;i++) fixBuf[i]=fixData.charCodeAt(i)&0xff;
+        zip.file(`data/americano_fixtures_${dateStr}.xlsx`,fixBuf);
+      }catch(e){}
+      try{
+        const scWb=buildScoresWorkbook();
+        const scData=XLSX.write(scWb,{bookType:'xlsx',type:'binary'});
+        const scBuf=new Uint8Array(scData.length);
+        for(let i=0;i<scData.length;i++) scBuf[i]=scData.charCodeAt(i)&0xff;
+        zip.file(`data/americano_scores_${dateStr}.xlsx`,scBuf);
+      }catch(e){}
+    }
+
+    // ── GIF generation ─────────────────────────────────────────────────────
+    // Helper: scale+pad a canvas to exact target dimensions (letterbox on dark bg)
+    const padCanvas=(src,tw,th)=>{
+      const sc=document.createElement('canvas'); sc.width=tw; sc.height=th;
+      const sctx=sc.getContext('2d');
+      sctx.fillStyle='#17110D'; sctx.fillRect(0,0,tw,th);
+      const scale=Math.min(tw/src.width,th/src.height);
+      const dw=Math.round(src.width*scale), dh=Math.round(src.height*scale);
+      sctx.drawImage(src,Math.round((tw-dw)/2),Math.round((th-dh)/2),dw,dh);
+      return sc;
+    };
+
+    const makeGif=(urls,w,h,interval)=>new Promise(resolve=>{
+      if(typeof gifshot==='undefined'){resolve(null);return;}
+      gifshot.createGIF({images:urls,interval:interval,gifWidth:w,gifHeight:h,sampleInterval:30,numWorkers:2},
+        obj=>resolve(obj.error?null:obj.image));
+    });
+
+    // Show a toast while GIFs are being generated
+    const gifToast=document.createElement('div');
+    gifToast.style.cssText='position:fixed;top:20px;right:20px;z-index:9999;background:#14525C;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+    gifToast.textContent='🎞️ Generating GIFs, please wait…';
+    document.body.appendChild(gifToast);
+
+    // Leaderboard GIF: standings → teamstats → individual
+    const lbCanvases=[c1,c3,c2].filter(Boolean);
+    let lbGif=null;
+    if(lbCanvases.length&&typeof gifshot!=='undefined'){
+      const LB_W=800;
+      const LB_H=Math.max(...lbCanvases.map(c=>Math.round(c.height*LB_W/c.width)));
+      const lbUrls=lbCanvases.map(c=>padCanvas(c,LB_W,LB_H).toDataURL('image/png'));
+      lbGif=await makeGif(lbUrls,LB_W,LB_H,3);
+      if(lbGif) zip.file(`images/americano_leaderboard.gif`,lbGif.split(',')[1],{base64:true});
+    }
+
+    // Rounds GIF: all 15 rounds in order
+    const validRounds=roundCanvases.filter(Boolean);
+    let roundsGif=null;
+    if(validRounds.length&&typeof gifshot!=='undefined'){
+      const RD_W=960,RD_H=540;
+      const roundUrls=validRounds.map(c=>padCanvas(c,RD_W,RD_H).toDataURL('image/png'));
+      roundsGif=await makeGif(roundUrls,RD_W,RD_H,2.5);
+      if(roundsGif) zip.file(`images/americano_rounds.gif`,roundsGif.split(',')[1],{base64:true});
+    }
+
+    document.body.removeChild(gifToast);
+    // ── End GIF generation ─────────────────────────────────────────────────
+
+    zip.generateAsync({type:'blob'}).then(blob=>{
+      const a=document.createElement('a');
+      a.download=`americano_pack_${dateStr}.zip`;
+      a.href=URL.createObjectURL(blob); a.click();
+    });
+  };
+
+  if(logoSrc){const img=new Image();img.onload=()=>doExport(img);img.onerror=()=>doExport(null);img.src=logoSrc;}
+  else doExport(null);
+}
+
+function showLbTab(n) {
+  currentLbTab = n;
+  document.getElementById('lb-panel-1').style.display = n===1 ? '' : 'none';
+  document.getElementById('lb-panel-2').style.display = n===2 ? '' : 'none';
+  document.getElementById('lb-panel-3').style.display = n===3 ? '' : 'none';
+  [1,2,3].forEach(i=>{
+    const t=document.getElementById('lb-tab-'+i);
+    if(t){ t.style.color=n===i?'var(--accent)':'var(--muted)'; t.style.borderBottomColor=n===i?'var(--accent)':'transparent'; }
+  });
+}
+
+function updateLeaderboard() {
+  const { base } = effectivePot();
+  const numRounds = 15;
+  const numCourts = 4;
+
+  // Player images helper
+  let _playerImagesLB = {};
+  try { _playerImagesLB = JSON.parse(localStorage.getItem('rr_player_images') || '{}'); } catch(e) {}
+  function playerNameCell(name) {
+    const src = _playerImagesLB[name] ||
+      (Object.entries(_playerImagesLB).find(([k]) => k.toLowerCase() === (name||'').toLowerCase()) || [])[1];
+    const img = src ? `<img class="player-thumb" src="${src}" alt="">` : '';
+    return `<div class="player-cell">${img}<span style="font-weight:500">${name}</span></div>`;
+  }
+
+  // Per-player accumulators — exclude permanent ghosts; include active extras
+  const stats = {};
+  players.forEach((p,i)=>{ if(!ghosts[i] && p && p.trim()) stats[i] = {
+    name: p, played: 0, wins: 0, losses: 0, draws: 0, notPlayed: 0,
+    tPts: 0, teamPts: 0, teamScoreFor: 0, teamScoreAgainst: 0, indivScore: 0,
+    isExtra: false,
+  }; });
+  // Add extra players to stats
+  extras.forEach((ex, ei) => {
+    if(ex && ex.name && ex.baseIndex !== null) {
+      const key = 16 + ei;
+      stats[key] = { name: ex.name, played: 0, wins: 0, losses: 0, draws: 0, notPlayed: 0,
+        tPts: 0, teamPts: 0, teamScoreFor: 0, teamScoreAgainst: 0, indivScore: 0, isExtra: true };
+    }
+  });
+
+  for(let r=0; r<numRounds; r++){
+    if(!scores[r]||!schedule[r]) continue;
+    for(let c=0; c<numCourts; c++){
+      const sc = scores[r][c];
+      const match = schedule[r][c];
+      const piA1=match.teamA[0], piA2=match.teamA[1], piB1=match.teamB[0], piB2=match.teamB[1];
+      const doA1=dropouts[piA1][r], doA2=dropouts[piA2][r], doB1=dropouts[piB1][r], doB2=dropouts[piB2][r];
+
+      // Extra indices for each slot
+      const exA1=extraForBase(piA1), exA2=extraForBase(piA2), exB1=extraForBase(piB1), exB2=extraForBase(piB2);
+      const doExA1=exA1!==null&&dropouts[exA1]&&dropouts[exA1][r];
+      const doExA2=exA2!==null&&dropouts[exA2]&&dropouts[exA2][r];
+      const doExB1=exB1!==null&&dropouts[exB1]&&dropouts[exB1][r];
+      const doExB2=exB2!==null&&dropouts[exB2]&&dropouts[exB2][r];
+
+      const rawA1=isSlotAbsent(piA1,r)?0:(sc.a1===''?'':sc.a1);
+      const rawA2=isSlotAbsent(piA2,r)?0:(sc.a2===''?'':sc.a2);
+      const rawB1=isSlotAbsent(piB1,r)?0:(sc.b1===''?'':sc.b1);
+      const rawB2=isSlotAbsent(piB2,r)?0:(sc.b2===''?'':sc.b2);
+      const exRaw=k=>sc[k]!==undefined&&sc[k]!==null&&sc[k]!==''?sc[k]:'';
+      const rawEA1=exA1!==null?exRaw('ea1'):'', rawEA2=exA2!==null?exRaw('ea2'):'';
+      const rawEB1=exB1!==null?exRaw('eb1'):'', rawEB2=exB2!==null?exRaw('eb2'):'';
+
+      // Check completeness per slot.
+      // Extra score is NOT required — if the key is missing/blank the base plays alone.
+      const slotOk=(pi,raw,rawEx,eIdx)=>{
+        if(isSlotAbsent(pi,r)) return true;
+        if(!isAbsent(pi,r)&&(raw===''||raw===undefined)) return false;
+        return true; // extra score is optional; missing = base plays solo
+      };
+      const aFilled=slotOk(piA1,rawA1,rawEA1,exA1)&&slotOk(piA2,rawA2,rawEA2,exA2);
+      const bFilled=slotOk(piB1,rawB1,rawEB1,exB1)&&slotOk(piB2,rawB2,rawEB2,exB2);
+      if(!aFilled||!bFilled) continue;
+
+      const abA1=isSlotAbsent(piA1,r), abA2=isSlotAbsent(piA2,r);
+      const abB1=isSlotAbsent(piB1,r), abB2=isSlotAbsent(piB2,r);
+      const forcedDraw=(abA1&&abA2)||(abB1&&abB2)||
+        (ghosts[piA1]&&doA2)||(ghosts[piA2]&&doA1)||
+        (ghosts[piB1]&&doB2)||(ghosts[piB2]&&doB1);
+
+      const sA=teamTotal(piA1,piA2,rawA1,rawA2,r,rawEA1,rawEA2);
+      const sB=teamTotal(piB1,piB2,rawB1,rawB2,r,rawEB1,rawEB2);
+      const {tpA,tpB}=forcedDraw?{tpA:base,tpB:base}:calcBothPts(sA,sB);
+      const aWin=!forcedDraw&&sA>sB, bWin=!forcedDraw&&sB>sA;
+
+      // Accumulate stats per slot — base player and extra player separately
+      const accumSlot=(pi,eIdx,rawBase,rawEx,isDo,isDoEx,tp,win,lose,sidePts)=>{
+        if(ghosts[pi]) return;
+        const baseAbsent=isAbsent(pi,r);
+        const extraAbsent=eIdx!==null?isExtraAbsent(eIdx,r):true;
+        const extraScoreMissing=(rawEx===''||rawEx===undefined||rawEx===null);
+
+        // Base player
+        if(stats[pi]!==undefined){
+          const s=stats[pi];
+          if(isDo){ s.notPlayed++; }
+          else if(!baseAbsent){
+            s.played++; s.tPts+=tp; s.teamPts+=sidePts; s.teamScoreFor+=sA; s.teamScoreAgainst+=sB;
+            s.indivScore+=parseNum(rawBase);
+            if(win)s.wins++;else if(lose)s.losses++;else s.draws++;
+          }
+        }
+        // Extra player — only gets stats if they actually have a score this round
+        if(eIdx!==null && stats[eIdx]!==undefined && !extraScoreMissing){
+          const se=stats[eIdx];
+          if(isDoEx){ se.notPlayed++; }
+          else if(!extraAbsent){
+            se.played++; se.tPts+=tp; se.teamPts+=sidePts; se.teamScoreFor+=sA; se.teamScoreAgainst+=sB;
+            se.indivScore+=parseNum(rawEx);
+            if(win)se.wins++;else if(lose)se.losses++;else se.draws++;
+          }
+        }
+      };
+
+      const aWinB=aWin, bWinA=bWin;
+      accumSlot(piA1,exA1,rawA1,rawEA1,doA1,doExA1,tpA,aWin,bWin,sA);
+      accumSlot(piA2,exA2,rawA2,rawEA2,doA2,doExA2,tpA,aWin,bWin,sA);
+      accumSlot(piB1,exB1,rawB1,rawEB1,doB1,doExB1,tpB,bWin,aWin,sB);
+      accumSlot(piB2,exB2,rawB2,rawEB2,doB2,doExB2,tpB,bWin,aWin,sB);
+    }
+  }
+
+  const allStats = Object.values(stats);
+
+  // ---- LB1: Main standings (tournament points) ----
+  const lb1rows = [...allStats].sort((a,b) => {
+    if(b.tPts !== a.tPts) return b.tPts - a.tPts;
+    const diffA = a.teamScoreFor - a.teamScoreAgainst;
+    const diffB = b.teamScoreFor - b.teamScoreAgainst;
+    if(diffB !== diffA) return diffB - diffA;
+    if(b.wins !== a.wins) return b.wins - a.wins;
+    return b.indivScore - a.indivScore;
+  });
+
+  document.getElementById('lb1-desc').textContent =
+    `Ranked by: T.Pts → +/− → W → Indiv total. Win = ${base} + margin · Loss = ${base} − margin · Draw = ${base} each. N/P = not played.`;
+
+  document.getElementById('lb1-body').innerHTML = lb1rows.map((s,i) => {
+    const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    const diff = s.teamScoreFor - s.teamScoreAgainst;
+    return `<tr>
+      <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+      <td>${playerNameCell(s.name)}</td>
+      <td>${s.played}</td>
+      <td style="color:var(--win)">${s.wins}</td>
+      <td style="color:var(--lose)">${s.losses}</td>
+      <td style="color:var(--muted)">${s.draws}</td>
+      <td style="color:${s.notPlayed>0?'var(--lose)':'var(--muted)'}">${s.notPlayed>0?s.notPlayed:'—'}</td>
+      <td style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">${s.tPts}</td>
+      <td style="color:${diff>=0?'var(--win)':'var(--lose)'}">${diff>0?'+':''}${diff}</td>
+      <td style="color:var(--muted)">${s.indivScore}</td>
+    </tr>`;
+  }).join('');
+
+  // ---- LB2: Individual stats ----
+  const lb2rows = [...allStats].sort((a,b) => {
+    if(b.indivScore !== a.indivScore) return b.indivScore - a.indivScore;
+    if(b.wins !== a.wins) return b.wins - a.wins;
+    return b.draws - a.draws;
+  });
+
+  const maxIndiv = numQuestions * pointsPerQuestion * numRounds;
+  const ppqLabel = pointsPerQuestion > 1 ? ` × ${pointsPerQuestion} pts/q` : '';
+  document.getElementById('lb2-desc').textContent =
+    `Ranked by individual questions answered correctly across all sets. Max possible: ${maxIndiv} (${numQuestions} × ${numRounds} sets${ppqLabel}).`;
+
+  document.getElementById('lb2-body').innerHTML = lb2rows.map((s,i) => {
+    const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    const pct = s.played > 0 ? Math.round(s.indivScore / (numQuestions * pointsPerQuestion * numRounds) * 100) : 0;
+    return `<tr>
+      <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+      <td>${playerNameCell(s.name)}</td>
+      <td>${s.played}</td>
+      <td style="color:var(--win)">${s.wins}</td>
+      <td style="color:var(--lose)">${s.losses}</td>
+      <td style="color:${s.notPlayed>0?'var(--lose)':'var(--muted)'}">${s.notPlayed>0?s.notPlayed:'—'}</td>
+      <td style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">${s.indivScore}</td>
+      <td style="color:var(--muted)">${numQuestions * pointsPerQuestion * numRounds}</td>
+      <td style="color:${pct>=50?'var(--win)':'var(--lose)'}">${pct}%</td>
+    </tr>`;
+  }).join('');
+
+  // ---- LB3: Team Stats (combined court score both teams, accumulated) ----
+  const lb3rows = [...allStats].sort((a,b) => {
+    if(b.teamPts !== a.teamPts) return b.teamPts - a.teamPts;
+    if(b.wins !== a.wins) return b.wins - a.wins;
+    if(a.losses !== b.losses) return a.losses - b.losses;
+    if(b.draws !== a.draws) return b.draws - a.draws;
+    return b.indivScore - a.indivScore;
+  });
+
+  document.getElementById('lb3-desc').textContent =
+    `Ranked by: Team Pts → W → L → D → Indiv. Team Pts = combined score of both teams on your court each set (sum of all four players' scores).`;
+
+  document.getElementById('lb3-body').innerHTML = lb3rows.map((s,i) => {
+    const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    return `<tr>
+      <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+      <td>${playerNameCell(s.name)}</td>
+      <td>${s.played}</td>
+      <td style="color:var(--win)">${s.wins}</td>
+      <td style="color:var(--lose)">${s.losses}</td>
+      <td style="color:var(--muted)">${s.draws}</td>
+      <td style="color:${s.notPlayed>0?'var(--lose)':'var(--muted)'}">${s.notPlayed>0?s.notPlayed:'—'}</td>
+      <td style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">${s.teamPts}</td>
+      <td style="color:var(--muted)">${s.indivScore}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===================== GRAPHICS =====================
+// ── Shared logo extractor ────────────────────────────────────────────────
+function getLogoSrc() {
+  for(const sheet of document.styleSheets){
+    try{
+      for(const rule of sheet.cssRules){
+        if(rule.selectorText && rule.selectorText.includes('body::before')){
+          const m = rule.style.backgroundImage.match(/url\("?(data:[^"')]+)"?\)/);
+          if(m) return m[1];
+        }
+      }
+    }catch(e){}
+  }
+  const styleText = Array.from(document.querySelectorAll('style')).map(s=>s.textContent).join('');
+  const m = styleText.match(/body::before[^{]*\{[^}]*background-image:\s*url\('([^']+)'\)/);
+  return m ? m[1] : null;
+}
+
+// ── Court round canvas renderer ──────────────────────────────────────────
+function buildRoundCanvas(r, logoImg, playerImgs) {
+  if(!tournamentGenerated||!schedule[r]) return null;
+
+  const SCALE = 2;
+  const W = 1280, H = 720; // 16:9
+  const c = document.createElement('canvas');
+  c.width = W*SCALE; c.height = H*SCALE;
+  const ctx = c.getContext('2d');
+  ctx.scale(SCALE, SCALE);
+
+  kzBackdrop(ctx,W,H,logoImg);
+  ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,W,78); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,78,W,4);
+  kzText(ctx,'AMERICANO COURTS',W/2,48,kzDisp(36),KZ.mustard,'center',3);
+  kzText(ctx,`ROUND ${r+1} OF 15`,W/2,72,kzBody(21,800),KZ.paper2,'center',2);
+
+  // 4 court cards in 2×2 grid
+  const PAD=16, TOP=82;
+  const cardW=(W-PAD*3)/2, cardH=(H-TOP-PAD*3)/2;
+
+  for(let ci=0;ci<4;ci++){
+    const col=ci%2, row=Math.floor(ci/2);
+    const cx=PAD+col*(cardW+PAD), cy=TOP+PAD+row*(cardH+PAD);
+    drawCourtCardCanvas(ctx, r, ci, cx, cy, cardW, cardH, playerImgs);
+  }
+
+
+  return c;
+}
+
+function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
+  const match=schedule[r][ci];
+  const sc=scores[r]?scores[r][ci]:null;
+  const [piA1,piA2,piB1,piB2]=[match.teamA[0],match.teamA[1],match.teamB[0],match.teamB[1]];
+
+  const exA1=extraForBase(piA1),exA2=extraForBase(piA2),exB1=extraForBase(piB1),exB2=extraForBase(piB2);
+  const exRaw=k=>sc&&sc[k]!==undefined&&sc[k]!==null&&sc[k]!==''?sc[k]:'';
+  const rEA1=exA1!==null?exRaw('ea1'):'',rEA2=exA2!==null?exRaw('ea2'):'';
+  const rEB1=exB1!==null?exRaw('eb1'):'',rEB2=exB2!==null?exRaw('eb2'):'';
+
+  const abA1=isSlotAbsent(piA1,r),abA2=isSlotAbsent(piA2,r);
+  const abB1=isSlotAbsent(piB1,r),abB2=isSlotAbsent(piB2,r);
+  const doA1=dropouts[piA1]&&dropouts[piA1][r],doA2=dropouts[piA2]&&dropouts[piA2][r];
+  const doB1=dropouts[piB1]&&dropouts[piB1][r],doB2=dropouts[piB2]&&dropouts[piB2][r];
+
+  const rawA1=abA1?0:(sc?sc.a1:''),rawA2=abA2?0:(sc?sc.a2:'');
+  const rawB1=abB1?0:(sc?sc.b1:''),rawB2=abB2?0:(sc?sc.b2:'');
+
+  const sA=teamTotal(piA1,piA2,rawA1,rawA2,r,rEA1,rEA2);
+  const sB=teamTotal(piB1,piB2,rawB1,rawB2,r,rEB1,rEB2);
+
+  const slotFill=(pi,raw)=>isSlotAbsent(pi,r)||(raw!==''&&raw!==undefined);
+  const aFilled=slotFill(piA1,rawA1)&&slotFill(piA2,rawA2);
+  const bFilled=slotFill(piB1,rawB1)&&slotFill(piB2,rawB2);
+  const allFilled=aFilled&&bFilled;
+
+  const forcedDraw=allFilled&&((abA1&&abA2)||(abB1&&abB2)||
+    (ghosts[piA1]&&doA2)||(ghosts[piA2]&&doA1)||(ghosts[piB1]&&doB2)||(ghosts[piB2]&&doB1));
+
+  const {max:pot,base}=effectivePot();
+  const {tpA,tpB}=allFilled?(forcedDraw?{tpA:base,tpB:base}:calcBothPts(sA,sB)):{tpA:null,tpB:null};
+  const aWin=allFilled&&!forcedDraw&&sA>sB, bWin=allFilled&&!forcedDraw&&sB>sA;
+
+  const rr=8;
+  kzBox(ctx,cx,cy,cw,ch,KZ.paper2,3,5,rr);
+  const HDR=48;
+  ctx.save(); ctx.beginPath(); ctx.roundRect?ctx.roundRect(cx,cy,cw,ch,rr):ctx.rect(cx,cy,cw,ch); ctx.clip();
+  ctx.fillStyle=ci%2===0?KZ.teal:KZ.tomato; ctx.fillRect(cx,cy,cw,HDR);
+  ctx.fillStyle=KZ.ink; ctx.fillRect(cx,cy+HDR-1.5,cw,3);
+  ctx.restore();
+  ctx.strokeStyle=KZ.ink; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect?ctx.roundRect(cx,cy,cw,ch,rr):ctx.rect(cx,cy,cw,ch); ctx.stroke();
+  kzText(ctx,'Court '+(ci+1),cx+cw/2,cy+33,kzDisp(24),KZ.paper2,'center',2);
+
+  // Layout: two team columns with VS in middle
+  const BODY_Y=cy+HDR+10;
+  const BODY_H=ch-HDR-10;
+  const VS_W=50;
+  const teamW=(cw-VS_W-20)/2;
+  const tAx=cx+8, tBx=cx+8+teamW+VS_W+4;
+
+  const drawTeam=(tx,label,pi1,pi2,raw1,raw2,rEx1,rEx2,ab1,ab2,do1,do2,total,filled,tp,isWin,showX2,isLoser)=>{
+    const LROW=28, PR=40, GAP=6;
+    let ty=BODY_Y;
+
+    // Team label
+    kzText(ctx,label.toUpperCase(),tx+teamW/2,ty+16,kzBody(19,800),KZ.ink,'center');
+    ty+=LROW;
+
+    // Player rows
+    [[pi1,raw1,rEx1,ab1,do1],[pi2,raw2,rEx2,ab2,do2]].forEach(([pi,raw,rawEx,ab,isDo])=>{
+      const name=players[pi];
+      const exIdx=extraForBase(pi);
+      const score=ab?'—':raw===''?'—':getSlotScore(pi,r,raw,rawEx);
+      const eAbsent=exIdx!==null&&isExtraAbsent(exIdx,r);
+      const exName=exIdx!==null&&!eAbsent?extras[exIdx-16].name:'';
+
+      // Player card bg
+      kzBox(ctx,tx,ty,teamW,PR,KZ.paper,2,0,5);
+
+      const scoreAreaW=40;
+      const midY=ty+PR/2+7;
+
+      // Image square if available
+      const pImg=getPlayerCanvasImg(name, playerImgs);
+      const imgSize=PR-4;
+      let nameStartX=tx+8;
+      if(pImg){
+        const imgX=tx+4, imgY=ty+2;
+        ctx.save();
+        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(imgX,imgY,imgSize,imgSize,3);ctx.clip();}
+        else{ctx.beginPath();ctx.rect(imgX,imgY,imgSize,imgSize);ctx.clip();}
+        ctx.drawImage(pImg,imgX,imgY,imgSize,imgSize);
+        ctx.restore();
+        nameStartX=imgX+imgSize+5;
+      }
+      const nameAreaW=teamW-scoreAreaW-(nameStartX-tx)-6;
+
+      // Name — truncate to fit
+      ctx.font=(isDo?'italic ':'')+kzBody(21,700);
+      ctx.fillStyle=ab?'#6B5A44':KZ.ink;
+      ctx.textAlign='left';
+      let displayName=name+(exName?' +'+exName:'');
+      while(ctx.measureText(displayName).width>nameAreaW&&displayName.length>3)
+        displayName=displayName.slice(0,-2)+'\u2026';
+      ctx.fillText(displayName, nameStartX, midY);
+
+      // Score
+      ctx.font=kzBody(25,800); ctx.fillStyle=KZ.red; ctx.textAlign='right';
+      ctx.fillText(String(score), tx+teamW-6, midY);
+
+      ty+=PR+GAP;
+    });
+
+    // Total
+    ty+=4;
+    ctx.font=kzBody(17,700); ctx.fillStyle=KZ.ink; ctx.textAlign='left';
+    ctx.fillText('TOTAL'+(showX2?' x2':''), tx, ty+14);
+    ctx.font=kzBody(29,800);
+    ctx.fillStyle=isWin?KZ.green:isLoser?KZ.lose:KZ.ink;
+    ctx.textAlign='right';
+    ctx.fillText(filled?String(total):'—', tx+teamW, ty+20);
+    ty+=28;
+
+    // PTS
+    if(tp!==null){
+      const ptsColor=isWin?KZ.green:isLoser?KZ.lose:KZ.red;
+      ctx.font=kzBody(36,800); ctx.fillStyle=ptsColor; ctx.textAlign='right';
+      ctx.fillText(tp+' PTS', tx+teamW, ty+26);
+    }
+  };
+
+  const showX2A=(abA1||abA2)&&!(abA1&&abA2), showX2B=(abB1||abB2)&&!(abB1&&abB2);
+  drawTeam(tAx,'Team A',piA1,piA2,rawA1,rawA2,rEA1,rEA2,abA1,abA2,doA1,doA2,sA,aFilled,tpA,aWin,showX2A,bWin);
+
+  // VS
+  ctx.font=kzDisp(24); ctx.fillStyle=KZ.tomato; ctx.textAlign='center';
+  ctx.fillText('VS', cx+cw/2, BODY_Y+BODY_H/2);
+
+  drawTeam(tBx,'Team B',piB1,piB2,rawB1,rawB2,rEB1,rEB2,abB1,abB2,doB1,doB2,sB,bFilled,tpB,bWin,showX2B,aWin);
+
+  // Result banner
+  if(allFilled){
+    const BH=36, by=cy+ch-BH;
+    const won=aWin||bWin;
+    ctx.fillStyle=won?KZ.tomato:KZ.mustard;
+    ctx.fillRect(cx+1.5,by,cw-3,BH-1.5);
+    ctx.fillStyle=KZ.ink; ctx.fillRect(cx+1.5,by,cw-3,3);
+    const resultText=forcedDraw?'Forced Draw':aWin?'Team A Wins':bWin?'Team B Wins':'Draw';
+    const resultColor=won?KZ.paper2:KZ.ink;
+    ctx.font=kzDisp(20); ctx.fillStyle=resultColor; ctx.textAlign='center';
+    ctx.fillText(resultText, cx+cw/2, by+BH*0.72);
+  }
+}
+
+
+function downloadRoundImage(r) {
+  if(!tournamentGenerated){alert('Generate the tournament first.');return;}
+  const logoSrc=getLogoSrc();
+  const doRender=async(img)=>{
+    await kzLoadFonts();
+    const _piRaw=JSON.parse(localStorage.getItem('rr_player_images')||'{}')||{};
+    const _playerImgs={};
+    await Promise.all(Object.entries(_piRaw).map(([n,src])=>new Promise(res=>{
+      const i=new Image();i.onload=()=>{_playerImgs[n]=i;res();};i.onerror=()=>res();i.src=src;
+    })));
+    const canvas=buildRoundCanvas(r,img,_playerImgs);
+    if(!canvas) return;
+    const link=document.createElement('a');
+    link.download=`americano_round_${r+1}.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  };
+  if(logoSrc){const img=new Image();img.onload=()=>doRender(img);img.onerror=()=>doRender(null);img.src=logoSrc;}
+  else doRender(null);
+}
+
+// ── Export Fixtures ──────────────────────────────────────────────────────
+function buildFixturesWorkbook() {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Settings
+  const wsSettings = XLSX.utils.aoa_to_sheet([
+    ['Setting','Value'],
+    ['Questions Per Set', numQuestions],
+    ['Points Per Question', pointsPerQuestion],
+    ['Max Score Override', numQuestionsOverride||''],
+  ]);
+  wsSettings['!cols'] = [{wch:24},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, wsSettings, 'Settings');
+
+  // Sheet 2: Players
+  const playersData = [['Slot','Name','Ghost','Extra Name','Pairs With (slot #)']];
+  players.forEach((p,i)=>{
+    const exIdx = extraForBase(i);
+    const ex = exIdx!==null ? extras[exIdx-16] : null;
+    playersData.push([i+1, p, ghosts[i]?'YES':'', ex?ex.name:'', ex?ex.baseIndex+1:'']);
+  });
+  const wsPlayers = XLSX.utils.aoa_to_sheet(playersData);
+  wsPlayers['!cols'] = [{wch:6},{wch:28},{wch:6},{wch:24},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, wsPlayers, 'Players');
+
+  // Sheet 3: Drop Outs
+  const doHeader = ['Player','Name',...Array.from({length:15},(_,r)=>`Round ${r+1}`)];
+  const doData = [doHeader];
+  for(let pi=0;pi<16;pi++){
+    const row = [pi+1, players[pi]];
+    for(let r=0;r<15;r++) row.push(dropouts[pi]&&dropouts[pi][r]?1:0);
+    doData.push(row);
+  }
+  extras.forEach((ex,ei)=>{
+    if(!ex||!ex.name||ex.baseIndex===null) return;
+    const idx=16+ei, row=[`E${ei+1}`, ex.name];
+    for(let r=0;r<15;r++) row.push(dropouts[idx]&&dropouts[idx][r]?1:0);
+    doData.push(row);
+  });
+  const wsDo = XLSX.utils.aoa_to_sheet(doData);
+  wsDo['!cols'] = [{wch:6},{wch:28},...Array(15).fill({wch:8})];
+  XLSX.utils.book_append_sheet(wb, wsDo, 'Drop Outs');
+
+  // Sheet 4: Fixtures
+  const fixData = [['Round','Court','Team A P1','Team A P2','Team B P1','Team B P2']];
+  for(let r=0;r<15;r++){
+    if(!schedule[r]) continue;
+    for(let c=0;c<4;c++){
+      const m=schedule[r][c];
+      fixData.push([r+1,c+1,players[m.teamA[0]],players[m.teamA[1]],players[m.teamB[0]],players[m.teamB[1]]]);
+    }
+  }
+  const wsFix = XLSX.utils.aoa_to_sheet(fixData);
+  wsFix['!cols'] = [{wch:6},{wch:6},{wch:26},{wch:26},{wch:26},{wch:26}];
+  XLSX.utils.book_append_sheet(wb, wsFix, 'Fixtures');
+
+  // Sheet 5: Scores (with calculated reference columns — not used on import)
+  const scHeader = ['Round','Court','Team A P1','A1 Score','Team A P2','A2 Score',
+    'Extra A1 Name','EA1 Score','Extra A2 Name','EA2 Score',
+    'Team B P1','B1 Score','Team B P2','B2 Score',
+    'Extra B1 Name','EB1 Score','Extra B2 Name','EB2 Score',
+    '── CALCULATED ──','Team A Total','Team B Total','Team A Pts','Team B Pts','Result'];
+  const scData = [scHeader];
+  for(let r=0;r<15;r++){
+    if(!schedule[r]) continue;
+    for(let c=0;c<4;c++){
+      const m=schedule[r][c];
+      const sc=scores[r]?scores[r][c]:{};
+      const [piA1,piA2,piB1,piB2]=[m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]];
+      const exA1=extraForBase(piA1),exA2=extraForBase(piA2),exB1=extraForBase(piB1),exB2=extraForBase(piB2);
+      const sv=v=>v!==undefined&&v!==''?v:'';
+      const exRaw=k=>sc&&sc[k]!==undefined&&sc[k]!==null&&sc[k]!==''?sc[k]:'';
+      const rEA1=exA1!==null?exRaw('ea1'):'', rEA2=exA2!==null?exRaw('ea2'):'';
+      const rEB1=exB1!==null?exRaw('eb1'):'', rEB2=exB2!==null?exRaw('eb2'):'';
+      const abA1=isSlotAbsent(piA1,r),abA2=isSlotAbsent(piA2,r);
+      const abB1=isSlotAbsent(piB1,r),abB2=isSlotAbsent(piB2,r);
+      const rawA1=abA1?0:sv(sc.a1), rawA2=abA2?0:sv(sc.a2);
+      const rawB1=abB1?0:sv(sc.b1), rawB2=abB2?0:sv(sc.b2);
+      // Only calculate if both teams have all scores filled
+      const aFilled=(abA1||(rawA1!==''&&rawA1!==undefined))&&(abA2||(rawA2!==''&&rawA2!==undefined));
+      const bFilled=(abB1||(rawB1!==''&&rawB1!==undefined))&&(abB2||(rawB2!==''&&rawB2!==undefined));
+      const allFilled=aFilled&&bFilled;
+      const doA1=dropouts[piA1]&&dropouts[piA1][r], doA2=dropouts[piA2]&&dropouts[piA2][r];
+      const doB1=dropouts[piB1]&&dropouts[piB1][r], doB2=dropouts[piB2]&&dropouts[piB2][r];
+      const forcedDraw=allFilled&&((abA1&&abA2)||(abB1&&abB2)||
+        (ghosts[piA1]&&doA2)||(ghosts[piA2]&&doA1)||(ghosts[piB1]&&doB2)||(ghosts[piB2]&&doB1));
+      let sA='', sB='', tpA='', tpB='', result='';
+      if(allFilled){
+        sA=teamTotal(piA1,piA2,rawA1,rawA2,r,rEA1,rEA2);
+        sB=teamTotal(piB1,piB2,rawB1,rawB2,r,rEB1,rEB2);
+        const pts=forcedDraw?{tpA:effectivePot().base,tpB:effectivePot().base}:calcBothPts(sA,sB);
+        tpA=pts.tpA; tpB=pts.tpB;
+        result=forcedDraw?'Forced Draw':sA>sB?'Team A Win':sB>sA?'Team B Win':'Draw';
+      }
+      scData.push([r+1,c+1,
+        players[piA1],sv(sc.a1),players[piA2],sv(sc.a2),
+        exA1!==null?extras[exA1-16].name:'',exA1!==null?sv(sc.ea1):'',
+        exA2!==null?extras[exA2-16].name:'',exA2!==null?sv(sc.ea2):'',
+        players[piB1],sv(sc.b1),players[piB2],sv(sc.b2),
+        exB1!==null?extras[exB1-16].name:'',exB1!==null?sv(sc.eb1):'',
+        exB2!==null?extras[exB2-16].name:'',exB2!==null?sv(sc.eb2):'',
+        '────',sA,sB,tpA,tpB,result,
+      ]);
+    }
+  }
+  const wsSc = XLSX.utils.aoa_to_sheet(scData);
+  wsSc['!cols'] = [{wch:6},{wch:6},...Array(16).fill({wch:16}),{wch:14},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, wsSc, 'Scores');
+
+  // Sheet 6: Team Stats leaderboard
+  if(tournamentGenerated){
+    try{
+      // Re-compute team stats for export
+      const tsStats={};
+      players.forEach((p,i)=>{ if(!ghosts[i]) tsStats[i]={name:p,played:0,wins:0,losses:0,draws:0,notPlayed:0,teamPts:0,indivScore:0}; });
+      extras.forEach((ex,ei)=>{ if(ex&&ex.name&&ex.baseIndex!==null) tsStats[16+ei]={name:ex.name,played:0,wins:0,losses:0,draws:0,notPlayed:0,teamPts:0,indivScore:0}; });
+      const { base:tsBase } = effectivePot();
+      for(let r=0;r<15;r++){
+        if(!scores[r]||!schedule[r]) continue;
+        for(let c=0;c<4;c++){
+          const sc=scores[r][c], match=schedule[r][c];
+          const [piA1,piA2,piB1,piB2]=[match.teamA[0],match.teamA[1],match.teamB[0],match.teamB[1]];
+          const exA1=extraForBase(piA1),exA2=extraForBase(piA2),exB1=extraForBase(piB1),exB2=extraForBase(piB2);
+          const exRaw=k=>sc[k]!==undefined&&sc[k]!==null&&sc[k]!==''?sc[k]:'';
+          const rawEA1=exA1!==null?exRaw('ea1'):'',rawEA2=exA2!==null?exRaw('ea2'):'';
+          const rawEB1=exB1!==null?exRaw('eb1'):'',rawEB2=exB2!==null?exRaw('eb2'):'';
+          const abA1=isSlotAbsent(piA1,r),abA2=isSlotAbsent(piA2,r),abB1=isSlotAbsent(piB1,r),abB2=isSlotAbsent(piB2,r);
+          const doA1=dropouts[piA1]&&dropouts[piA1][r],doA2=dropouts[piA2]&&dropouts[piA2][r];
+          const doB1=dropouts[piB1]&&dropouts[piB1][r],doB2=dropouts[piB2]&&dropouts[piB2][r];
+          const doExA1=exA1!==null&&dropouts[exA1]&&dropouts[exA1][r];
+          const doExA2=exA2!==null&&dropouts[exA2]&&dropouts[exA2][r];
+          const doExB1=exB1!==null&&dropouts[exB1]&&dropouts[exB1][r];
+          const doExB2=exB2!==null&&dropouts[exB2]&&dropouts[exB2][r];
+          const rawA1=abA1?0:(sc.a1===''?'':sc.a1),rawA2=abA2?0:(sc.a2===''?'':sc.a2);
+          const rawB1=abB1?0:(sc.b1===''?'':sc.b1),rawB2=abB2?0:(sc.b2===''?'':sc.b2);
+          const slotOk=(pi,raw)=>isSlotAbsent(pi,r)||(!(isAbsent(pi,r))&&raw!==''&&raw!==undefined)||isAbsent(pi,r);
+          const aFilled=(abA1||(rawA1!==''&&rawA1!==undefined))&&(abA2||(rawA2!==''&&rawA2!==undefined));
+          const bFilled=(abB1||(rawB1!==''&&rawB1!==undefined))&&(abB2||(rawB2!==''&&rawB2!==undefined));
+          if(!aFilled||!bFilled) continue;
+          const forcedDraw=(abA1&&abA2)||(abB1&&abB2)||(ghosts[piA1]&&doA2)||(ghosts[piA2]&&doA1)||(ghosts[piB1]&&doB2)||(ghosts[piB2]&&doB1);
+          const sA=teamTotal(piA1,piA2,rawA1,rawA2,r,rawEA1,rawEA2);
+          const sB=teamTotal(piB1,piB2,rawB1,rawB2,r,rawEB1,rawEB2);
+          const {tpA,tpB}=forcedDraw?{tpA:tsBase,tpB:tsBase}:calcBothPts(sA,sB);
+          const aWin=!forcedDraw&&sA>sB,bWin=!forcedDraw&&sB>sA;
+          const combined=sA+sB;
+          const tsAccum=(pi,eIdx,rawBase,rawEx,isDo,isDoEx,tp,win,lose)=>{
+            if(ghosts[pi]) return;
+            const baseAbs=isAbsent(pi,r);
+            const exMiss=(rawEx===''||rawEx===undefined||rawEx===null);
+            if(tsStats[pi]!==undefined){
+              const s=tsStats[pi];
+              if(isDo){s.notPlayed++;}
+              else if(!baseAbs){s.played++;s.teamPts+=combined;s.indivScore+=parseNum(rawBase);if(win)s.wins++;else if(lose)s.losses++;else s.draws++;}
+            }
+            if(eIdx!==null&&tsStats[eIdx]!==undefined&&!exMiss){
+              const se=tsStats[eIdx];
+              const extraAbs=dropouts[eIdx]&&dropouts[eIdx][r];
+              if(isDoEx){se.notPlayed++;}
+              else if(!extraAbs){se.played++;se.teamPts+=combined;se.indivScore+=parseNum(rawEx);if(win)se.wins++;else if(lose)se.losses++;else se.draws++;}
+            }
+          };
+          tsAccum(piA1,exA1,rawA1,rawEA1,doA1,doExA1,tpA,aWin,bWin);
+          tsAccum(piA2,exA2,rawA2,rawEA2,doA2,doExA2,tpA,aWin,bWin);
+          tsAccum(piB1,exB1,rawB1,rawEB1,doB1,doExB1,tpB,bWin,aWin);
+          tsAccum(piB2,exB2,rawB2,rawEB2,doB2,doExB2,tpB,bWin,aWin);
+        }
+      }
+      const tsRows=Object.values(tsStats).sort((a,b)=>{
+        if(b.teamPts!==a.teamPts) return b.teamPts-a.teamPts;
+        if(b.wins!==a.wins) return b.wins-a.wins;
+        if(a.losses!==b.losses) return a.losses-b.losses;
+        if(b.draws!==a.draws) return b.draws-a.draws;
+        return b.indivScore-a.indivScore;
+      });
+      const tsData=[['Rank','Player','P','W','L','D','N/P','Team Pts','Indiv Score']];
+      tsRows.forEach((s,i)=>tsData.push([i+1,s.name,s.played,s.wins,s.losses,s.draws,s.notPlayed>0?s.notPlayed:'',s.teamPts,s.indivScore]));
+      const wsTs=XLSX.utils.aoa_to_sheet(tsData);
+      wsTs['!cols']=[{wch:6},{wch:28},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:10},{wch:12}];
+      XLSX.utils.book_append_sheet(wb,wsTs,'Team Stats');
+    }catch(e){}
+  }
+
+  return wb;
+}
+
+function exportFixtures() {
+  if(!tournamentGenerated){alert('Generate the tournament first.');return;}
+  XLSX.writeFile(buildFixturesWorkbook(), 'americano_fixtures.xlsx');
+}
+
+// ── Import Fixtures ──────────────────────────────────────────────────────
+function importFixtures(input) {
+  if(!input.files||!input.files[0]) return;
+  const file = input.files[0];
+  input.value='';
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const wb = XLSX.read(e.target.result, {type:'binary'});
+      let imported = {settings:0, players:0, dropouts:0, scores:0};
+
+      // ── Settings sheet ─────────────────────────────────────────────────
+      if(wb.SheetNames.includes('Settings')){
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Settings'], {header:1});
+        rows.forEach(row=>{
+          if(!row[0]) return;
+          const key = String(row[0]).trim().toLowerCase();
+          const val = row[1];
+          if(key.includes('questions per')||key==='questions per set'){
+            const n=parseInt(val); if(!isNaN(n)&&n>0){numQuestions=n;document.getElementById('num-questions').value=n;imported.settings++;}
+          } else if(key.includes('points per')){
+            const n=parseInt(val); if(!isNaN(n)&&n>0){pointsPerQuestion=n;document.getElementById('num-ppq').value=n;imported.settings++;}
+          } else if(key.includes('override')){
+            const n=parseInt(val);
+            numQuestionsOverride=(!isNaN(n)&&n>0)?n:null;
+            document.getElementById('num-questions-override').value=numQuestionsOverride||'';
+            imported.settings++;
+          }
+        });
+      }
+
+      // ── Players sheet ──────────────────────────────────────────────────
+      if(wb.SheetNames.includes('Players')){
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Players'], {header:1});
+        // Reset extras first
+        extras=[null,null,null,null];
+        let extraSlot=0;
+        rows.slice(1).forEach(row=>{
+          const slot=parseInt(row[0]);
+          if(isNaN(slot)||slot<1||slot>16) return;
+          const pi=slot-1;
+          const name=row[1]!==undefined?String(row[1]).trim():'';
+          const isGhost=String(row[2]||'').trim().toUpperCase()==='YES';
+          const exName=row[3]!==undefined?String(row[3]).trim():'';
+          const exBase=parseInt(row[4]);
+          if(name) {players[pi]=name; imported.players++;}
+          ghosts[pi]=isGhost;
+          if(exName&&!isNaN(exBase)&&exBase>=1&&exBase<=16&&extraSlot<4){
+            extras[extraSlot]={name:exName, baseIndex:exBase-1};
+            extraSlot++;
+          }
+        });
+        buildPlayerInputs();
+        buildExtraPlayerInputs();
+        rebuildDropoutsForExtras();
+      }
+
+      // ── Drop Outs sheet ────────────────────────────────────────────────
+      if(wb.SheetNames.includes('Drop Outs')){
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Drop Outs'], {header:1});
+        rows.slice(1).forEach(row=>{
+          const slotRaw=String(row[0]||'').trim();
+          const isExtra=/^E[1-4]$/i.test(slotRaw);
+          const idx=isExtra?15+parseInt(slotRaw.slice(1)):parseInt(slotRaw)-1;
+          if(isNaN(idx)||idx<0||idx>19) return;
+          if(!dropouts[idx]) dropouts[idx]=Array(15).fill(false);
+          for(let r=0;r<15;r++){
+            const v=row[2+r];
+            dropouts[idx][r]=v===1||v==='1'||v===true;
+          }
+          imported.dropouts++;
+        });
+      }
+
+      // ── Scores sheet ───────────────────────────────────────────────────
+      if(wb.SheetNames.includes('Scores')){
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Scores'], {header:1});
+        rows.slice(1).forEach(row=>{
+          const r=parseInt(row[0])-1, c=parseInt(row[1])-1;
+          if(isNaN(r)||isNaN(c)||r<0||r>14||c<0||c>3) return;
+          if(!scores[r]) scores[r]={};
+          if(!scores[r][c]) scores[r][c]={a1:'',a2:'',b1:'',b2:''};
+          const sv=(v)=>v!==undefined&&v!==''?v:'';
+          scores[r][c].a1=sv(row[3]); scores[r][c].a2=sv(row[5]);
+          scores[r][c].b1=sv(row[11]); scores[r][c].b2=sv(row[13]);
+          // Extra scores (cols 7,9,15,17)
+          if(row[7]!==undefined&&row[7]!=='') scores[r][c].ea1=row[7];
+          if(row[9]!==undefined&&row[9]!=='') scores[r][c].ea2=row[9];
+          if(row[15]!==undefined&&row[15]!=='') scores[r][c].eb1=row[15];
+          if(row[17]!==undefined&&row[17]!=='') scores[r][c].eb2=row[17];
+          imported.scores++;
+        });
+      }
+
+      // Note: schedule is not imported — always use the generated W(16) schedule.
+      // If no schedule exists yet, we can't restore play state.
+      updateQuestionInfo();
+      saveState();
+      updateLeaderboard();
+      if(tournamentGenerated){
+        renderPlayPage();
+        renderScoreSheet();
+      }
+
+      const a=document.getElementById('play-alert');
+      const parts=[];
+      if(imported.settings) parts.push(`${imported.settings} settings`);
+      if(imported.players) parts.push(`${imported.players} player names`);
+      if(imported.dropouts) parts.push(`${imported.dropouts} dropout rows`);
+      if(imported.scores) parts.push(`${imported.scores} score rows`);
+      a.textContent=`✓ Import complete — ${parts.join(', ') || 'nothing changed'}.`;
+      a.style.display='block';
+      setTimeout(()=>a.style.display='none',4500);
+    }catch(err){
+      alert('Import Fixtures failed: '+err.message);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function launchConfetti() {
+  document.querySelectorAll('.confetti-canvas').forEach(canvas => {
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.round(rect.width) || canvas.offsetWidth;
+    const H = Math.round(rect.height) || canvas.offsetHeight;
+    if(!W || !H) return; // skip if still not laid out
+    canvas.width = W; canvas.height = H;
+    const colours = ['#F4B731','#D9381E','#27ae60','#e8b43a','#ffffff','#1E6F7C'];
+    const pieces = Array.from({length: 60}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 4 + 2,
+      col: colours[Math.floor(Math.random() * colours.length)],
+      rot: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 2,
+      vy: Math.random() * 3 + 1.5,
+      vr: (Math.random() - 0.5) * 0.15,
+    }));
+    // Store raf id on canvas so it can be cancelled if card closes
+    if (canvas._rafId) cancelAnimationFrame(canvas._rafId);
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        // Wrap back to top when off bottom
+        if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      canvas._rafId = requestAnimationFrame(tick);
+    }
+    tick();
+  });
+}
+
+// ===================== SCORE SHEET =====================
+let ssRound = 0;
+
+function selectSsRound(r) {
+  ssRound = r;
+  currentRound = r; // keep Play tab & OBS overlay in lockstep with the Score Sheet
+  saveState();
+  renderScoreSheet();
+}
+
+// ===================== OBS LEADERBOARD TOGGLE =====================
+function makeLbToggleBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'lb-toggle-btn' + (obsLeaderboardMode ? ' active' : '');
+  btn.innerHTML = obsLeaderboardMode ? '📊 Leaderboard: ON' : '📊 Show Leaderboard';
+  btn.title = 'Toggle the OBS overlay between the courts view and the live leaderboard';
+  btn.onclick = toggleObsLeaderboard;
+  return btn;
+}
+
+function toggleObsLeaderboard() {
+  obsLeaderboardMode = !obsLeaderboardMode;
+  saveState();
+  if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+// ===================== OBS COURT-CYCLE TOGGLE =====================
+// Mirrors the ▶ Play / ⏹ Stop button on the OBS overlay itself, so you can
+// start/stop the auto-cycle through courts from the main app instead.
+function makeCycleToggleBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'lb-toggle-btn' + (obsCycleMode ? ' active' : '');
+  btn.innerHTML = obsCycleMode ? '⏹ Stop Cycle' : '▶ Play Cycle';
+  btn.title = 'Auto-cycle the OBS overlay through each court, one at a time, every 3 seconds';
+  btn.onclick = toggleObsCycle;
+  return btn;
+}
+
+function toggleObsCycle() {
+  obsCycleMode = !obsCycleMode;
+  saveState();
+  if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+// Keep Play / Score Sheet / OBS in sync live if the round, leaderboard toggle,
+// or cycle toggle changes in another browser tab (e.g. the OBS overlay window).
+window.addEventListener('storage', function(e) {
+  if (!tournamentGenerated) return;
+  if (e.key === 'rr_round') {
+    const nr = parseInt(e.newValue) || 0;
+    if (nr !== currentRound || nr !== ssRound) {
+      currentRound = nr;
+      ssRound = nr;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  } else if (e.key === 'rr_obs_leaderboard') {
+    const on = e.newValue === '1';
+    if (on !== obsLeaderboardMode) {
+      obsLeaderboardMode = on;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  } else if (e.key === 'rr_obs_cycle') {
+    const on = e.newValue === '1';
+    if (on !== obsCycleMode) {
+      obsCycleMode = on;
+      if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      if (document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+    }
+  }
+});
+
+function renderScoreSheet() {
+  if(!tournamentGenerated){
+    document.getElementById('ss-content').innerHTML='<div class="alert">Please set up and generate the tournament first.</div>';
+    document.getElementById('ss-round-bar').innerHTML='';
+    return;
+  }
+
+  // Round selector
+  const numRounds = 15;
+  const numCourts = 4;
+  const rb = document.getElementById('ss-round-bar');
+  rb.innerHTML = '';
+  for(let r=0;r<numRounds;r++){
+    const b = document.createElement('button');
+    b.className = 'round-btn' + (r===ssRound?' active':'') + (isRoundComplete(r)&&r!==ssRound?' complete':'');
+    b.textContent = r+1;
+    b.onclick=(()=>{const rr=r;return()=>selectSsRound(rr);})();
+    rb.appendChild(b);
+  }
+  rb.appendChild(makeLbToggleBtn());
+  rb.appendChild(makeCycleToggleBtn());
+
+  document.getElementById('ss-subtitle').textContent = `Round ${ssRound+1} of ${numRounds}`;
+
+  // Build playerIndex → {court, key, partner, opponents} lookup
+  const round = schedule[ssRound];
+  const playerMap = {};
+  for(let c=0;c<numCourts;c++){
+    const m = round[c];
+    const [a1,a2,b1,b2] = [m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]];
+    playerMap[a1] = {court:c, key:'a1', partner:a2, opponents:[b1,b2]};
+    playerMap[a2] = {court:c, key:'a2', partner:a1, opponents:[b1,b2]};
+    playerMap[b1] = {court:c, key:'b1', partner:b2, opponents:[a1,a2]};
+    playerMap[b2] = {court:c, key:'b2', partner:b1, opponents:[a1,a2]};
+  }
+
+  // Return display name for a base player index including their extra partner suffix
+  const displayName = (oi) => {
+    if(ghosts[oi]) return '👻 Ghost';
+    const isOut = dropouts[oi] && dropouts[oi][ssRound];
+    const base = players[oi] + (isOut ? ' (out)' : '');
+    const eIdx = extraForBase(oi);
+    if(eIdx !== null) {
+      const exOut = dropouts[eIdx] && dropouts[eIdx][ssRound];
+      return base + ' +' + extras[eIdx-16].name + (exOut ? ' (out)' : '');
+    }
+    return base;
+  };
+
+  let html = `<div class="ss-list">
+    <div class="ss-list-header">
+      <span>#</span><span>Player</span><span style="text-align:center">Score</span>
+      <span></span>
+      <span>Played With</span><span>Played Against</span>
+    </div>`;
+
+  // Build one unified list: 16 base players first, then active extra players
+  const allRows = [];
+  for(let pi=0; pi<16; pi++){
+    allRows.push({type:'base', pi});
+  }
+  extras.forEach((ex, ei) => {
+    if(ex && ex.name && ex.baseIndex !== null) allRows.push({type:'extra', ei, ex});
+  });
+
+  for(const row of allRows){
+    if(row.type === 'base'){
+      const pi = row.pi;
+      const info = playerMap[pi];
+      const isGhostPlayer = ghosts[pi];
+      const isDropoutPlayer = !isGhostPlayer && dropouts[pi][ssRound];
+      const val = (isGhostPlayer||isDropoutPlayer) ? 0 : (info ? scores[ssRound][info.court][info.key] : '');
+      const partnerName = (!isGhostPlayer && info) ? displayName(info.partner) : '—';
+      const oppNames = (!isGhostPlayer && info)
+        ? info.opponents.map(oi => displayName(oi)).join(' & ')
+        : '—';
+      const dimStyle = (isGhostPlayer||isDropoutPlayer) ? 'opacity:0.6' : '';
+      // Show if this player has an extra
+      const exIdx = extraForBase(pi);
+      const exTag = exIdx !== null ? `<span style="font-size:0.65rem;color:var(--accent);margin-left:4px">+${extras[exIdx-16].name}</span>` : '';
+      html += `<div class="ss-list-row" style="${dimStyle}">
+        <span class="ss-num">${pi+1}</span>
+        <span class="ss-name" style="${isGhostPlayer?'font-style:italic;color:var(--muted)':isDropoutPlayer?'color:var(--lose)':''}">${players[pi]}${exTag}${isDropoutPlayer?' <span style="font-size:0.7rem">(out)</span>':''}</span>
+        <div style="display:flex;justify-content:center">
+          ${isGhostPlayer
+            ? `<span style="width:68px;text-align:center;background:rgba(138,155,176,0.1);border:1px dashed rgba(138,155,176,0.3);border-radius:6px;padding:0.4rem;color:var(--muted);font-size:0.9rem;display:inline-block">👻 0</span>`
+            : isDropoutPlayer
+            ? `<span style="width:68px;text-align:center;background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
+            : `<input type="number" min="0" max="${numQuestionsOverride || numQuestions * pointsPerQuestion}" class="ss-score-input" id="ss-inp-${pi}"
+                value="${val}" placeholder="—"
+                oninput="ssSetScore(${pi},this.value)"
+                onkeydown="ssKeyNav(event,${pi})">`
+          }
+        </div>
+        <span></span>
+        <span class="ss-partner-badge" title="${partnerName}">${partnerName}</span>
+        <span class="ss-opponent-badge" title="${oppNames}">${oppNames}</span>
+      </div>`;
+    } else {
+      // Extra player row
+      const {ei, ex} = row;
+      const extraSlotIdx = 16 + ei; // index into dropouts
+      const basePi = ex.baseIndex;
+      const info = playerMap[basePi];
+      const isDropoutExtra = dropouts[extraSlotIdx] && dropouts[extraSlotIdx][ssRound];
+      const isBaseDropout = dropouts[basePi][ssRound];
+      // Extra score key: 'ea1','ea2','eb1','eb2' mirroring base key
+      const eKey = info ? 'e'+info.key : null;
+      const rawEVal = info && eKey ? scores[ssRound][info.court][eKey] : undefined;
+      const val = (isDropoutExtra) ? 0 : (rawEVal!==undefined&&rawEVal!==null&&rawEVal!==''?rawEVal:'');
+      const partnerName = info ? displayName(info.partner) : '—';
+      const oppNames = info ? info.opponents.map(oi => displayName(oi)).join(' & ') : '—';
+      const dimStyle = isDropoutExtra ? 'opacity:0.6' : '';
+      html += `<div class="ss-list-row" style="${dimStyle};background:rgba(0,212,255,0.04);border-left:2px solid rgba(0,212,255,0.25)">
+        <span class="ss-num" style="color:var(--accent)">E${ei+1}</span>
+        <span class="ss-name" style="${isDropoutExtra?'color:var(--lose)':'color:var(--accent)'}">${ex.name}${isDropoutExtra?' <span style="font-size:0.7rem">(out)</span>':''}<span style="font-size:0.65rem;color:var(--muted);margin-left:4px">↳ ${players[basePi]}</span></span>
+        <div style="display:flex;justify-content:center">
+          ${isDropoutExtra
+            ? `<span style="width:68px;text-align:center;background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
+            : `<input type="number" min="0" max="${numQuestionsOverride || numQuestions * pointsPerQuestion}" class="ss-score-input" id="ss-inp-e${ei}"
+                value="${val}" placeholder="—"
+                oninput="ssSetExtraScore(${ei},${info?info.court:0},'${info?info.key:'a1'}',this.value)"
+                onkeydown="ssKeyNavExtra(event,${ei})">`
+          }
+        </div>
+        <span></span>
+        <span class="ss-partner-badge" title="${partnerName}">${partnerName}</span>
+        <span class="ss-opponent-badge" title="${oppNames}">${oppNames}</span>
+      </div>`;
+    }
+  }
+
+  html += '</div>';
+  document.getElementById('ss-content').innerHTML = html;
+
+  // Focus first empty non-absent input (base players then extras)
+  for(let pi=0;pi<16;pi++){
+    if(ghosts[pi]||dropouts[pi][ssRound]) continue;
+    const inp = document.getElementById('ss-inp-'+pi);
+    if(inp && inp.value===''){inp.focus();break;}
+  }
+}
+
+function ssSetScore(pi, val) {
+  if(!tournamentGenerated) return;
+  const numCourts = 4;
+  const round = schedule[ssRound];
+  for(let c=0;c<numCourts;c++){
+    const m = round[c];
+    const keys = ['a1','a2','b1','b2'];
+    const pis = [m.teamA[0], m.teamA[1], m.teamB[0], m.teamB[1]];
+    const idx = pis.indexOf(pi);
+    if(idx !== -1){
+      scores[ssRound][c][keys[idx]] = val===''?'':val;
+      saveState();
+      const btns = document.querySelectorAll('#ss-round-bar .round-btn');
+      if(btns[ssRound]) btns[ssRound].classList.toggle('complete', isRoundComplete(ssRound));
+      updateLeaderboard();
+      break;
+    }
+  }
+}
+
+function ssSetExtraScore(ei, court, baseKey, val) {
+  if(!tournamentGenerated) return;
+  const eKey = 'e' + baseKey;
+  scores[ssRound][court][eKey] = val===''?'':val;
+  saveState();
+  const btns = document.querySelectorAll('#ss-round-bar .round-btn');
+  if(btns[ssRound]) btns[ssRound].classList.toggle('complete', isRoundComplete(ssRound));
+  updateLeaderboard();
+}
+
+function ssKeyNav(event, pi) {
+  if(event.key==='Enter'){
+    event.preventDefault();
+    // Try next base player
+    for(let next=pi+1; next<16; next++){
+      if(ghosts[next]||dropouts[next][ssRound]) continue;
+      const inp = document.getElementById('ss-inp-'+next);
+      if(inp){inp.focus();inp.select();return;}
+    }
+    // Then try first extra player
+    for(let ei=0;ei<4;ei++){
+      if(!extras[ei]||extras[ei].baseIndex===null) continue;
+      if(dropouts[16+ei]&&dropouts[16+ei][ssRound]) continue;
+      const inp = document.getElementById('ss-inp-e'+ei);
+      if(inp){inp.focus();inp.select();return;}
+    }
+  }
+}
+
+function ssKeyNavExtra(event, ei) {
+  if(event.key==='Enter'){
+    event.preventDefault();
+    // Move to next active extra
+    for(let next=ei+1;next<4;next++){
+      if(!extras[next]||extras[next].baseIndex===null) continue;
+      if(dropouts[16+next]&&dropouts[16+next][ssRound]) continue;
+      const inp = document.getElementById('ss-inp-e'+next);
+      if(inp){inp.focus();inp.select();return;}
+    }
+  }
+}
+
+function ssNormalizeName(s) {
+  return (s || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function ssBuildPlayerMap() {
+  const numCourts = 4;
+  const round = schedule[ssRound];
+  const map = {};
+  const keys = ['a1', 'a2', 'b1', 'b2'];
+  for (let c = 0; c < numCourts; c++) {
+    const m = round[c];
+    const pis = [m.teamA[0], m.teamA[1], m.teamB[0], m.teamB[1]];
+    pis.forEach((pi, i) => { map[pi] = { court: c, key: keys[i] }; });
+  }
+  return map;
+}
+
+function ssOpenPaste() {
+  if (!tournamentGenerated) { alert('Generate the tournament first.'); return; }
+  document.getElementById('paste-scores-textarea').value = '';
+  document.getElementById('paste-scores-alert').style.display = 'none';
+  document.getElementById('paste-scores-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('paste-scores-textarea').focus(), 50);
+}
+
+function ssClosePaste() {
+  document.getElementById('paste-scores-overlay').style.display = 'none';
+}
+
+function ssApplyPaste() {
+  const raw = document.getElementById('paste-scores-textarea').value;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length);
+  const parsed = [];
+  for (const line of lines) {
+    const idx = line.indexOf('¬');
+    if (idx === -1) continue;
+    const name = line.slice(0, idx).trim();
+    const scoreStr = line.slice(idx + 1).trim();
+    const score = parseInt(scoreStr, 10);
+    if (!name || isNaN(score)) continue;
+    parsed.push({ name, score });
+  }
+
+  const alertEl = document.getElementById('paste-scores-alert');
+  if (!parsed.length) {
+    alertEl.textContent = 'No valid lines found. Expect one "Name¬Score" pair per line.';
+    alertEl.style.display = 'block';
+    return;
+  }
+
+  // Build matchable candidates for the current round: active base players + active extras
+  const playerMap = ssBuildPlayerMap();
+  const candidates = [];
+  for (let pi = 0; pi < 16; pi++) {
+    if (ghosts[pi] || dropouts[pi][ssRound]) continue;
+    candidates.push({ norm: ssNormalizeName(players[pi]), apply: (val) => ssSetScore(pi, val) });
+  }
+  extras.forEach((ex, ei) => {
+    if (!ex || !ex.name || ex.baseIndex === null) return;
+    const extraSlotIdx = 16 + ei;
+    if (dropouts[extraSlotIdx] && dropouts[extraSlotIdx][ssRound]) return;
+    const info = playerMap[ex.baseIndex];
+    if (!info) return;
+    candidates.push({ norm: ssNormalizeName(ex.name), apply: (val) => ssSetExtraScore(ei, info.court, info.key, val) });
+  });
+
+  let matched = 0;
+  const unmatched = [];
+  for (const { name, score } of parsed) {
+    const norm = ssNormalizeName(name);
+    const candidate = candidates.find(c => c.norm === norm);
+    if (candidate) {
+      candidate.apply(String(score));
+      matched++;
+    } else {
+      unmatched.push(name);
+    }
+  }
+
+  renderScoreSheet();
+  updateLeaderboard();
+  if (document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  ssClosePaste();
+
+  const a = document.getElementById('ss-alert');
+  a.textContent = `✓ Paste complete — ${matched} score${matched === 1 ? '' : 's'} updated` +
+    (unmatched.length ? `. No match for: ${unmatched.join(', ')}` : '.');
+  a.style.display = 'block';
+  setTimeout(() => a.style.display = 'none', 6000);
+}
+
+function buildScoresWorkbook() {
+  const keys = ['a1','a2','b1','b2'];
+  const rows = [];
+  const header = ['Team','Name','Pairs With'];
+  for(let r=0;r<15;r++) header.push('Round '+(r+1));
+  rows.push(header);
+
+  for(let pi=0;pi<16;pi++){
+    const row = [pi+1, players[pi], ''];
+    for(let r=0;r<15;r++){
+      let val = '';
+      if(schedule[r]){
+        for(let c=0;c<4;c++){
+          const m=schedule[r][c];
+          const idx=[m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]].indexOf(pi);
+          if(idx!==-1){
+            const k=keys[idx];
+            val = scores[r]&&scores[r][c]&&scores[r][c][k]!==undefined&&scores[r][c][k]!==''
+              ? scores[r][c][k] : '';
+            break;
+          }
+        }
+      }
+      row.push(val);
+    }
+    rows.push(row);
+  }
+
+  extras.forEach((ex,ei)=>{
+    if(!ex||!ex.name||ex.baseIndex===null) return;
+    const eKeys = {a1:'ea1',a2:'ea2',b1:'eb1',b2:'eb2'};
+    const row = ['E'+(ei+1), ex.name, ex.baseIndex+1];
+    for(let r=0;r<15;r++){
+      let val='';
+      if(schedule[r]){
+        for(let c=0;c<4;c++){
+          const m=schedule[r][c];
+          const idx=[m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]].indexOf(ex.baseIndex);
+          if(idx!==-1){
+            const ek=eKeys[keys[idx]];
+            val=scores[r]&&scores[r][c]&&scores[r][c][ek]!==undefined&&scores[r][c][ek]!==''
+              ?scores[r][c][ek]:'';
+            break;
+          }
+        }
+      }
+      row.push(val);
+    }
+    rows.push(row);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:8},{wch:28},{wch:12},...Array(15).fill({wch:10})];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Scores');
+  return wb;
+}
+
+function ssExport() {
+  if(!tournamentGenerated){alert('Generate the tournament first.');return;}
+  XLSX.writeFile(buildScoresWorkbook(), 'americano_scores.xlsx');
+}
+
+function ssImport(input) {
+  if(!input.files||!input.files[0]) return;
+  const file = input.files[0];
+  input.value=''; // reset so same file can be re-imported
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const wb = XLSX.read(e.target.result, {type:'binary'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1});
+      if(rows.length < 2){alert('No data found in file.');return;}
+
+      // rows[0] = header, rows[1..] = data
+      let imported=0, nameUpdates=0;
+      for(let i=1;i<rows.length;i++){
+        const row=rows[i];
+        if(!row||!row[0]) continue;
+        const teamId = String(row[0]).trim();  // '1'-'16' or 'E1'-'E4'
+        const name   = row[1]!==undefined ? String(row[1]).trim() : '';
+        const pairsWith = row[2]!==undefined ? String(row[2]).trim() : '';
+
+        if(/^E[1-4]$/i.test(teamId)){
+          // Extra player
+          const ei = parseInt(teamId.slice(1))-1;
+          const baseNum = parseInt(pairsWith)-1; // convert to 0-indexed
+          if(name){
+            if(!extras[ei]) extras[ei]={name:'',baseIndex:null};
+            extras[ei].name = name;
+            if(!isNaN(baseNum)&&baseNum>=0&&baseNum<16) extras[ei].baseIndex=baseNum;
+          }
+          // Import scores for rounds (columns 4+)
+          for(let r=0;r<15;r++){
+            const val=row[3+r];
+            if(val===undefined||val==='') continue;
+            const num=parseInt(val);
+            if(isNaN(num)) continue;
+            // Find court for base player in round r
+            if(!schedule[r]) continue;
+            const bp=extras[ei]?extras[ei].baseIndex:null;
+            if(bp===null) continue;
+            for(let c=0;c<4;c++){
+              const m=schedule[r][c];
+              const idx=[m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]].indexOf(bp);
+              if(idx!==-1){
+                if(!scores[r]) scores[r]={};
+                if(!scores[r][c]) scores[r][c]={a1:'',a2:'',b1:'',b2:''};
+                const eKey=['ea1','ea2','eb1','eb2'][idx];
+                scores[r][c][eKey]=num; imported++;
+                break;
+              }
+            }
+          }
+        } else {
+          // Base player
+          const pi=parseInt(teamId)-1;
+          if(isNaN(pi)||pi<0||pi>15) continue;
+          if(name&&name!==players[pi]){players[pi]=name;nameUpdates++;}
+          const scoreKeys=['a1','a2','b1','b2'];
+          for(let r=0;r<15;r++){
+            const val=row[3+r];
+            if(val===undefined||val==='') continue;
+            const num=parseInt(val);
+            if(isNaN(num)) continue;
+            if(!schedule[r]) continue;
+            for(let c=0;c<4;c++){
+              const m=schedule[r][c];
+              const idx=[m.teamA[0],m.teamA[1],m.teamB[0],m.teamB[1]].indexOf(pi);
+              if(idx!==-1){
+                if(!scores[r]) scores[r]={};
+                if(!scores[r][c]) scores[r][c]={a1:'',a2:'',b1:'',b2:''};
+                scores[r][c][scoreKeys[idx]]=num; imported++;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      rebuildDropoutsForExtras();
+      saveState();
+      buildPlayerInputs();
+      buildExtraPlayerInputs();
+      updateLeaderboard();
+      renderScoreSheet();
+      if(document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+      const a=document.getElementById('ss-alert');
+      a.textContent=`✓ Import complete — ${imported} scores updated${nameUpdates>0?', '+nameUpdates+' names updated':''}.`;
+      a.style.display='block';
+      setTimeout(()=>a.style.display='none',4000);
+    }catch(err){
+      alert('Import failed: '+err.message);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function ssClearRound() {
+  if(!tournamentGenerated) return;
+  if(!confirm(`Clear all scores for Round ${ssRound+1}?`)) return;
+  const numCourts = 4;
+  for(let c=0;c<numCourts;c++) scores[ssRound][c]={a1:'',a2:'',b1:'',b2:'',ea1:'',ea2:'',eb1:'',eb2:''};
+  saveState();
+  renderScoreSheet();
+  updateLeaderboard();
+}
+
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>{
+    const txt = t.textContent.toLowerCase().replace(/\s/g,'');
+    if(txt===id||txt===id.replace(/\s/g,'')) t.classList.add('active');
+  });
+  if(id==='play'){ ssRound=currentRound; renderPlayPage(); }
+  if(id==='scoresheet'){ ssRound=currentRound; renderScoreSheet(); }
+  if(id==='leaderboard') updateLeaderboard();
+  if(id==='fixtures') renderFixtures();
+  if(id==='dropouts') renderDropouts();
+}
+
+// ===================== DROP OUTS =====================
+function toggleDropout(pi, r) {
+  if(ghosts[pi]) return;
+  dropouts[pi][r] = !dropouts[pi][r];
+  saveState();
+  renderDropouts();
+  updateLeaderboard();
+  if(document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if(document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+function toggleExtraDropout(ei, r) {
+  const idx = 16 + ei;
+  if(!dropouts[idx]) dropouts[idx] = Array(15).fill(false);
+  dropouts[idx][r] = !dropouts[idx][r];
+  saveState();
+  renderDropouts();
+  updateLeaderboard();
+  if(document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if(document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+}
+
+function renderDropouts() {
+  const el = document.getElementById('dropouts-content');
+  if(!tournamentGenerated) {
+    el.innerHTML = '<div class="alert">Generate the tournament first to manage drop outs.</div>';
+    return;
+  }
+
+  // Count total dropouts (base + extras)
+  let totalOut = 0;
+  for(let pi=0;pi<16;pi++){ if(!ghosts[pi]&&dropouts[pi]) dropouts[pi].forEach(v=>{if(v)totalOut++;}); }
+  extras.forEach((ex,ei)=>{ if(ex&&ex.baseIndex!==null&&dropouts[16+ei]) dropouts[16+ei].forEach(v=>{if(v)totalOut++;}); });
+
+  const activeExtras = extras.map((ex,ei)=>ex&&ex.name&&ex.baseIndex!==null?{ex,ei}:null).filter(Boolean);
+
+  let html = `
+    <div class="dropout-legend">
+      <span style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.07em">Click any cell to toggle:</span>
+      <div class="dropout-legend-item">
+        <div class="dropout-legend-swatch" style="background:var(--card)"></div>
+        <span style="color:var(--muted)">Available</span>
+      </div>
+      <div class="dropout-legend-item">
+        <div class="dropout-legend-swatch" style="background:rgba(192,57,43,0.25);color:var(--lose)">✕</div>
+        <span style="color:var(--muted)">Not available</span>
+      </div>
+      <div class="dropout-legend-item">
+        <div class="dropout-legend-swatch" style="background:rgba(255,255,255,0.03)">👻</div>
+        <span style="color:var(--muted)">Ghost slot</span>
+      </div>
+      ${totalOut>0?`<span style="margin-left:auto;font-size:0.8rem;color:var(--lose);font-weight:600">${totalOut} absence${totalOut!==1?'s':''} recorded</span>`:''}
+    </div>
+    <div class="dropout-wrap">
+      <table class="dropout-table">
+        <thead>
+          <tr>
+            <th class="dropout-player-header">Player</th>
+            ${Array.from({length:15},(_,r)=>`<th class="dropout-round-header${isRoundComplete(r)?' complete':''}" title="Round ${r+1}${isRoundComplete(r)?' ✓':''}">${r+1}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>`;
+
+  // Base players
+  for(let pi=0; pi<16; pi++) {
+    const isGhostP = ghosts[pi];
+    const exIdx = extraForBase(pi);
+    const hasExtra = exIdx !== null;
+    html += `<tr>
+      <td class="dropout-name-cell${isGhostP?' is-ghost':''}">
+        <span>${pi+1}</span> ${players[pi]}${isGhostP?' 👻':''}${hasExtra?`<span style="font-size:0.65rem;color:var(--accent);margin-left:4px">+${extras[exIdx-16].name}</span>`:''}
+      </td>`;
+    for(let r=0; r<15; r++) {
+      if(isGhostP) {
+        html += `<td class="dropout-cell is-ghost-slot" title="Ghost player">👻</td>`;
+      } else {
+        const isOut = dropouts[pi]&&dropouts[pi][r];
+        html += `<td class="dropout-cell${isOut?' is-out':''}"
+          onclick="toggleDropout(${pi},${r})"
+          title="${players[pi]} — Round ${r+1}: ${isOut?'NOT AVAILABLE':'Available'}">
+          ${isOut?'✕':''}
+        </td>`;
+      }
+    }
+    html += '</tr>';
+  }
+
+  // Extra players
+  for(const {ex, ei} of activeExtras) {
+    const idx = 16 + ei;
+    if(!dropouts[idx]) dropouts[idx] = Array(15).fill(false);
+    html += `<tr style="background:rgba(0,212,255,0.04)">
+      <td class="dropout-name-cell" style="color:var(--accent);border-left:2px solid rgba(0,212,255,0.3)">
+        <span style="color:var(--accent)">E${ei+1}</span> ${ex.name}
+        <span style="font-size:0.65rem;color:var(--muted);margin-left:4px">↳ ${players[ex.baseIndex]}</span>
+      </td>`;
+    for(let r=0; r<15; r++) {
+      const isOut = dropouts[idx][r];
+      html += `<td class="dropout-cell${isOut?' is-out':''}"
+        onclick="toggleExtraDropout(${ei},${r})"
+        title="${ex.name} — Round ${r+1}: ${isOut?'NOT AVAILABLE':'Available'}">
+        ${isOut?'✕':''}
+      </td>`;
+    }
+    html += '</tr>';
+  }
+
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+// ===================== FIXTURES MATRIX =====================
+let currentFixturesTab = 'vs';
+
+function showFixturesTab(tab) {
+  currentFixturesTab = tab;
+  document.getElementById('ftab-vs').classList.toggle('active', tab==='vs');
+  document.getElementById('ftab-with').classList.toggle('active', tab==='with');
+  document.getElementById('fpanel-vs').classList.toggle('active', tab==='vs');
+  document.getElementById('fpanel-with').classList.toggle('active', tab==='with');
+}
+
+function renderFixtures() {
+  if(!tournamentGenerated){
+    document.getElementById('matrix-vs').innerHTML = '<div class="alert">Generate the tournament first to see the fixture matrix.</div>';
+    document.getElementById('matrix-with').innerHTML = '';
+    return;
+  }
+
+  // Build vs[i][j] = number of times player i has played AGAINST player j
+  // Build with[i][j] = number of times player i has played WITH (partnered) player j
+  const vs   = Array.from({length:16}, ()=>Array(16).fill(0));
+  const with_ = Array.from({length:16}, ()=>Array(16).fill(0));
+
+  for(let r=0; r<15; r++){
+    if(!schedule[r]) continue;
+    for(let c=0; c<4; c++){
+      const m = schedule[r][c];
+      const [a0,a1] = m.teamA;
+      const [b0,b1] = m.teamB;
+
+      // Partners
+      with_[a0][a1]++; with_[a1][a0]++;
+      with_[b0][b1]++; with_[b1][b0]++;
+
+      // Opponents (every A vs every B)
+      vs[a0][b0]++; vs[b0][a0]++;
+      vs[a0][b1]++; vs[b1][a0]++;
+      vs[a1][b0]++; vs[b0][a1]++;
+      vs[a1][b1]++; vs[b1][a1]++;
+    }
+  }
+
+  // Count totals for the subtitle
+  const roundsDone = Array.from({length:15},(_,r)=>isRoundComplete(r)?1:0).reduce((a,b)=>a+b,0);
+  document.getElementById('fixtures-subtitle').textContent =
+    `${roundsDone} of 15 rounds complete — each pair should face each other once and partner once`;
+
+  const abbr = (name) => {
+    const words = name.split(' ');
+    if(words.length === 1) return name.substring(0,6);
+    return words.map(w=>w[0]||'').join('').substring(0,4).toUpperCase();
+  };
+
+  const buildMatrix = (data, mode) => {
+    let html = '<table class="matrix-table"><thead><tr>';
+    // Corner cell
+    html += `<th class="matrix-corner"></th>`;
+    // Column headers
+    for(let j=0;j<16;j++){
+      const ghost = ghosts[j];
+      html += `<th class="matrix-col-header"><div title="${players[j]}">${ghost?'👻':abbr(players[j])}<br><span style="font-size:0.6rem;opacity:0.5">${j+1}</span></div></th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for(let i=0;i<16;i++){
+      const ghostI = ghosts[i];
+      html += '<tr>';
+      // Row header
+      html += `<td class="matrix-row-header"><span>${i+1}</span>${ghostI?'👻 ':''}${players[i]}</td>`;
+      for(let j=0;j<16;j++){
+        if(i===j){
+          html += `<td class="matrix-cell mc-self" title="${players[i]}">—</td>`;
+        } else {
+          const count = data[i][j];
+          let cls, display;
+          if(ghostI || ghosts[j]){
+            cls = 'mc-self'; display = '—';
+          } else if(count===0){
+            cls = mode==='vs'?'mc-none-vs':'mc-none-w';
+            display = '·';
+          } else if(count===1){
+            cls = mode==='vs'?'mc-once-vs':'mc-once-w';
+            display = '✓';
+          } else {
+            cls = mode==='vs'?'mc-multi-vs':'mc-multi-w';
+            display = count;
+          }
+          const title = ghostI||ghosts[j] ? '' :
+            count===0 ? `${players[i]} has not yet played ${mode==='vs'?'against':'with'} ${players[j]}` :
+            `${players[i]} has played ${mode==='vs'?'against':'with'} ${players[j]} ${count} time${count>1?'s':''}`;
+          html += `<td class="matrix-cell ${cls}" title="${title}">${display}</td>`;
+        }
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    return html;
+  };
+
+  document.getElementById('matrix-vs').innerHTML = buildMatrix(vs, 'vs');
+  document.getElementById('matrix-with').innerHTML = buildMatrix(with_, 'with');
+}
+
+function fillDummyScores() {
+  if(!tournamentGenerated){
+    const a = document.getElementById('setup-alert');
+    a.textContent = 'Generate the tournament first before filling dummy scores.';
+    a.style.display = 'block';
+    setTimeout(()=>a.style.display='none', 3000);
+    return;
+  }
+  const max = numQuestions * pointsPerQuestion;
+  const numRounds = 15;
+  const numCourts = 4;
+  for(let r=0;r<numRounds;r++){
+    for(let c=0;c<numCourts;c++){
+      const m=schedule[r][c];
+      const rnd=()=>Math.floor(Math.random()*(max+1));
+      const sc = {
+        a1: ghosts[m.teamA[0]] ? 0 : rnd(),
+        a2: ghosts[m.teamA[1]] ? 0 : rnd(),
+        b1: ghosts[m.teamB[0]] ? 0 : rnd(),
+        b2: ghosts[m.teamB[1]] ? 0 : rnd(),
+      };
+      // Add extra player dummy scores if configured
+      if(extraForBase(m.teamA[0])!==null) sc.ea1 = rnd();
+      if(extraForBase(m.teamA[1])!==null) sc.ea2 = rnd();
+      if(extraForBase(m.teamB[0])!==null) sc.eb1 = rnd();
+      if(extraForBase(m.teamB[1])!==null) sc.eb2 = rnd();
+      scores[r][c] = sc;
+    }
+  }
+  saveState();
+  updateLeaderboard();
+  if(document.getElementById('page-play').classList.contains('active')) renderPlayPage();
+  if(document.getElementById('page-scoresheet').classList.contains('active')) renderScoreSheet();
+  const activeExtras = extras.filter(e=>e&&e.name&&e.baseIndex!==null).length;
+  const a = document.getElementById('setup-alert');
+  a.textContent = `✓ Dummy scores filled for all ${numRounds} rounds${activeExtras>0?` (including ${activeExtras} extra player${activeExtras>1?'s':''})`:''}. `;
+  a.style.display = 'block';
+  setTimeout(()=>a.style.display='none', 3500);
+}
+
+// ===================== PERSIST =====================
+function saveState(){
+  try {
+    localStorage.setItem('rr_players', JSON.stringify(players));
+    localStorage.setItem('rr_ghosts', JSON.stringify(ghosts));
+    localStorage.setItem('rr_dropouts', JSON.stringify(dropouts));
+    localStorage.setItem('rr_extras', JSON.stringify(extras));
+    localStorage.setItem('rr_schedule', JSON.stringify(schedule));
+    localStorage.setItem('rr_scores', JSON.stringify(scores));
+    localStorage.setItem('rr_round', currentRound);
+    localStorage.setItem('rr_obs_leaderboard', obsLeaderboardMode?'1':'0');
+    localStorage.setItem('rr_obs_cycle', obsCycleMode?'1':'0');
+    localStorage.setItem('rr_generated', tournamentGenerated?'1':'0');
+    localStorage.setItem('rr_questions', numQuestions);
+    localStorage.setItem('rr_ppq', pointsPerQuestion);
+    if(numQuestionsOverride != null) localStorage.setItem('rr_override', numQuestionsOverride);
+    else localStorage.removeItem('rr_override');
+  } catch(e){}
+}
+function loadState(){
+  try {
+    const p=localStorage.getItem('rr_players');
+    if(p){
+      const saved=JSON.parse(p);
+      if(saved.some(n=>n)) players=saved.slice(0,16);
+    }
+    const gh=localStorage.getItem('rr_ghosts'); if(gh){ghosts=JSON.parse(gh);}
+    if(p||gh) buildPlayerInputs();
+    const do_=localStorage.getItem('rr_dropouts');
+    if(do_){
+      const saved=JSON.parse(do_);
+      // Support up to 20 slots (16 base + 4 extras)
+      dropouts=Array.from({length:20},(_,i)=>Array.from({length:15},(_,r)=>!!(saved[i]&&saved[i][r])));
+    }
+    const ex_=localStorage.getItem('rr_extras');
+    if(ex_){
+      extras=JSON.parse(ex_);
+      // If extras are active, clear any ghost (mutually exclusive)
+      const hasExtras = extras.some(e => e !== null && e.baseIndex !== null);
+      if(hasExtras){ const gi=ghosts.findIndex(g=>g); if(gi!==-1){ghosts[gi]=false;players[gi]='';} }
+      buildExtraPlayerInputs();
+      rebuildDropoutsForExtras();
+    }
+    const s=localStorage.getItem('rr_schedule'); if(s) schedule=JSON.parse(s);
+    const sc=localStorage.getItem('rr_scores'); if(sc) scores=JSON.parse(sc);
+    const r=localStorage.getItem('rr_round'); if(r) currentRound=parseInt(r)||0;
+    ssRound=currentRound;
+    const lbm=localStorage.getItem('rr_obs_leaderboard'); if(lbm) obsLeaderboardMode=(lbm==='1');
+    const cyc=localStorage.getItem('rr_obs_cycle'); if(cyc) obsCycleMode=(cyc==='1');
+    const g=localStorage.getItem('rr_generated'); if(g) tournamentGenerated=(g==='1');
+    const q=localStorage.getItem('rr_questions'); if(q){ numQuestions=parseInt(q)||10; document.getElementById('num-questions').value=numQuestions; }
+    const ppq=localStorage.getItem('rr_ppq'); if(ppq){ pointsPerQuestion=parseInt(ppq)||1; document.getElementById('num-ppq').value=pointsPerQuestion; }
+    const ov=localStorage.getItem('rr_override'); if(ov){ numQuestionsOverride=parseInt(ov)||null; if(numQuestionsOverride) document.getElementById('num-questions-override').value=numQuestionsOverride; }
+  updatePlayerImageCount();
+  } catch(e){}
+}
+function resetAll(){
+  if(!confirm('Reset the entire tournament? All scores, drop outs and extra players will be cleared.')) return;
+  players=['RumHam','667','LemonHeads','QuiztianoKnowitAll','Jencanto',
+           "Em's a Power Ranger","I Don't Know Any Stevie Wonder",'Smarty Pints',
+           'The Walkers','Suzie Q','Boom Not Cheating Mum',
+           "It's a Trivial Travesty",'Lemurs In Lincolnshire',
+           'The Buckshaw Beast','Titanic Swim Team','KitKat'];
+  ghosts=Array(16).fill(false);
+  dropouts=Array.from({length:20},()=>Array(15).fill(false));
+  extras=[null,null,null,null];
+  schedule=[]; scores={}; currentRound=0; ssRound=0; obsLeaderboardMode=false; obsCycleMode=false; tournamentGenerated=false; numQuestions=10; pointsPerQuestion=1;
+  try{ ['rr_players','rr_ghosts','rr_dropouts','rr_extras','rr_schedule','rr_scores','rr_round','rr_obs_leaderboard','rr_obs_cycle','rr_generated','rr_questions','rr_ppq','rr_override'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  buildPlayerInputs();
+  buildExtraPlayerInputs();
+  document.getElementById('num-questions').value=10;
+  document.getElementById('num-ppq').value=1;
+  numQuestionsOverride=null;
+  document.getElementById('num-questions-override').value='';
+  updateQuestionInfo();
+  document.getElementById('play-content').innerHTML='';
+  document.getElementById('round-bar').innerHTML='';
+  updateLeaderboard();
+}
+
+// ===================== START =====================
+init();
+</script>
+
+<!-- ===== PASTE SCORES MODAL ===== -->
+<div id="paste-scores-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto" onclick="if(event.target===this)ssClosePaste()">
+  <div style="background:var(--slate);border:1px solid var(--border);border-radius:16px;max-width:560px;width:100%;position:relative;max-height:90vh;overflow-y:auto">
+    <button onclick="ssClosePaste()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(255,255,255,0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
+    <div style="padding:2rem;clear:both">
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.6rem;color:var(--text);letter-spacing:0.06em;margin-bottom:0.5rem">Paste Scores</h2>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin-bottom:1rem">Paste the OCR output — one player/team per line, name and score separated by <code style="background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:3px">¬</code>. Matches are made against names in the current round.</p>
+      <textarea id="paste-scores-textarea" placeholder="RumHam¬1&#10;667¬2&#10;LemonHeads¬3" style="width:100%;min-height:220px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;padding:0.75rem;resize:vertical"></textarea>
+      <div id="paste-scores-alert" class="alert" style="display:none;margin-top:1rem"></div>
+      <div style="display:flex;gap:0.75rem;margin-top:1.25rem">
+        <button class="btn btn-primary" onclick="ssApplyPaste()">Apply Scores</button>
+        <button class="btn btn-secondary btn-sm" onclick="ssClosePaste()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCORING EXPLAINER MODAL ===== -->
+<div id="scoring-explainer-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto" onclick="if(event.target===this)closeScoringExplainer()">
+  <div id="scoring-explainer-modal" style="background:var(--slate);border:1px solid var(--border);border-radius:16px;max-width:860px;width:100%;position:relative;max-height:90vh;overflow-y:auto">
+    <button onclick="closeScoringExplainer()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(255,255,255,0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
+    <div id="scoring-explainer-content" style="padding:2rem;clear:both"></div>
+  </div>
+</div>
+
+<script>
+function closeScoringExplainer() {
+  document.getElementById('scoring-explainer-overlay').style.display='none';
+}
+
+function showScoringExplainer() {
+  const {max:pot, base} = effectivePot();
+  const q = numQuestions;
+  const ppq = pointsPerQuestion;
+  const indivMax = q * ppq;
+  const teamMax = indivMax * 2;
+  const overrideActive = numQuestionsOverride != null;
+
+  // Helper: render a single scenario card
+  const scenario = (title, subtitle, teamA, teamB, note) => {
+    const sA = teamA.total, sB = teamB.total;
+    const forcedDraw = teamA.forced || teamB.forced;
+    let tpA, tpB, resultLabel, resultColour;
+    if(forcedDraw) {
+      tpA = tpB = base;
+      resultLabel = 'Forced Draw'; resultColour = 'var(--accent)';
+    } else {
+      tpA = Math.min(Math.max(base + (sA - sB), 0), pot);
+      tpB = pot - tpA;
+      if(sA > sB){ resultLabel='Team A Wins'; resultColour='var(--win)'; }
+      else if(sB > sA){ resultLabel='Team B Wins'; resultColour='var(--win)'; }
+      else { resultLabel='Draw'; resultColour='var(--accent)'; }
+    }
+
+    const diff = forcedDraw ? '—' : (sA - sB > 0 ? `+${sA-sB}` : sA === sB ? '0' : `${sA-sB}`);
+    const playerRow = (name, score, isGhost, isOut) => {
+      const badge = isGhost
+        ? `<span style="background:rgba(138,135,176,0.15);border:1px dashed rgba(138,135,176,0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--muted);font-size:0.8rem">👻 0</span>`
+        : isOut
+        ? `<span style="background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--lose);font-size:0.8rem">OUT — 0</span>`
+        : `<span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">${score}</span>`;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.05);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
+        <span style="font-weight:600;font-size:0.9rem">${name}</span>${badge}</div>`;
+    };
+
+    const teamBlock = (team, tp, isWin, showX2) => `
+      <div style="flex:1;min-width:0">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.4rem;font-weight:600">${team.label}</div>
+        ${team.players.map(p => playerRow(p.name, p.score, p.ghost, p.out)).join('')}
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.4rem;margin-top:0.3rem">
+          <span style="font-size:0.7rem;text-transform:uppercase;color:var(--muted)">Total${showX2?' ×2':''}</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:${isWin&&!forcedDraw?'var(--win)':!isWin&&sA!==sB&&!forcedDraw?'var(--lose)':'var(--text)'}">${forcedDraw?'—':team.total}</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.6rem;color:${forcedDraw?'var(--accent)':isWin?'var(--win)':sA===sB?'var(--accent)':'var(--lose)'};text-align:right;line-height:1.1;margin-top:0.2rem">${tp} <span style="font-size:0.7rem">PTS</span></div>
+      </div>`;
+
+    const showX2A = teamA.players.some(p=>p.ghost||p.out) && !teamA.players.every(p=>p.ghost||p.out);
+    const showX2B = teamB.players.some(p=>p.ghost||p.out) && !teamB.players.every(p=>p.ghost||p.out);
+
+    return `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:0.2rem">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;color:var(--accent);letter-spacing:0.05em;margin:0">${title}</h3>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:${resultColour};letter-spacing:0.05em">${resultLabel}</span>
+      </div>
+      ${subtitle?`<p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.75rem">${subtitle}</p>`:''}
+      <div style="display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+        ${teamBlock(teamA, tpA, sA>sB, showX2A)}
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 0.25rem;align-self:center;gap:0.2rem">
+          <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;color:var(--muted);font-size:1rem">VS</span>
+          ${!forcedDraw?`<span style="font-size:0.75rem;color:var(--muted)">diff: ${diff}</span>`:''}
+        </div>
+        ${teamBlock(teamB, tpB, sB>sA, showX2B)}
+      </div>
+      ${note?`<div style="margin-top:0.75rem;padding:0.5rem 0.75rem;background:rgba(0,212,255,0.06);border-left:3px solid var(--accent);border-radius:4px;font-size:0.8rem;color:var(--muted)">${note}</div>`:''}
+    </div>`;
+  };
+
+  // Build team helpers
+  const mkP = (name, score, ghost=false, out=false) => ({name, score: ghost||out ? 0 : score, ghost, out});
+  const mkTeam = (label, p1, p2, forced=false) => {
+    const ab1 = p1.ghost||p1.out, ab2 = p2.ghost||p2.out;
+    const s1 = ab1 ? 0 : p1.score, s2 = ab2 ? 0 : p2.score;
+    let total;
+    if(ab1 && ab2) total = 0;
+    else if(ab1) total = s2 * 2;
+    else if(ab2) total = s1 * 2;
+    else total = s1 + s2;
+    return {label, players:[p1,p2], total, forced};
+  };
+
+  // Pick realistic scores based on indivMax
+  const hi = indivMax, mid = Math.round(indivMax * 0.7), lo = Math.round(indivMax * 0.3), half = Math.round(indivMax * 0.5);
+
+  // Scenario 1: Clear win
+  const s1a = mkTeam('Team A', mkP('Player A1', hi), mkP('Player A2', mid));
+  const s1b = mkTeam('Team B', mkP('Player B1', lo), mkP('Player B2', lo));
+
+  // Scenario 2: Close win
+  const s2Close = Math.ceil(indivMax * 0.55);
+  const s2a = mkTeam('Team A', mkP('Player A1', s2Close), mkP('Player A2', half));
+  const s2b = mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', half-1));
+
+  // Scenario 3: Draw
+  const s3a = mkTeam('Team A', mkP('Player A1', half), mkP('Player A2', half));
+  const s3b = mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', half));
+
+  // Scenario 4: Maximum margin (Team A max, Team B zero) — clamping
+  const s4a = mkTeam('Team A', mkP('Player A1', hi), mkP('Player A2', hi));
+  const s4b = mkTeam('Team B', mkP('Player B1', 0), mkP('Player B2', 0));
+
+  // Scenario 5: Ghost partner
+  const s5a = mkTeam('Team A', mkP('Player A1', mid), mkP('👻 Ghost', 0, true));
+  const s5b = mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', lo));
+
+  // Scenario 6: Drop out (one player absent)
+  const s6a = mkTeam('Team A', mkP('Player A1', mid), mkP('Player A2 (out)', 0, false, true));
+  const s6a2 = mkTeam('Team A', mkP('Player A1', mid), mkP('Player A2', 0, false, true));
+  s6a2.players[1].out = true;
+  const s6b = mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', half));
+  // Recalculate with correct ×2 logic
+  const s6aFixed = mkTeam('Team A', mkP('Player A1', mid), mkP('Player A2', 0, false, true));
+  s6aFixed.players[1].out=true;
+  s6aFixed.total = mid * 2;
+
+  // Scenario 7: Forced draw — ghost + dropout on same team
+  const s7a = mkTeam('Team A', mkP('👻 Ghost', 0, true), mkP('Player A2 (out)', 0, false, true));
+  s7a.forced=true; s7a.total=0;
+  const s7b = mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', mid));
+
+  // Calc formula note
+  const formulaNote = overrideActive
+    ? `<strong style="color:var(--accent)">Override active</strong> — Pot = ${pot}, Base = ${base}. Formula: winner gets <strong>${base} + difference</strong>, loser gets <strong>${pot} − winner's pts</strong>.`
+    : `<strong>Q=${q}</strong>, <strong>PPQ=${ppq}</strong> → Individual max = ${indivMax} &nbsp;·&nbsp; Team max = ${teamMax} &nbsp;·&nbsp; Pot = ${pot} &nbsp;·&nbsp; Base = ${base}<br>
+       Formula: winner gets <strong>${base} + difference</strong>, loser gets <strong>${pot} − winner's pts</strong>, draw = both get <strong>${base}</strong>.`;
+
+  const html = `
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2rem;color:var(--accent);letter-spacing:0.08em;margin-bottom:0.25rem">Scores Explained</div>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem">Based on your current settings. All scenarios use dummy player names.</p>
+
+    <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:2rem;font-size:0.85rem;line-height:1.8;color:var(--text)">
+      ${formulaNote}
+    </div>
+
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text);letter-spacing:0.06em;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem">Standard Results</h2>
+
+    ${scenario(
+      'Clear Win',
+      `Team A dominate — ${hi} + ${mid} = ${hi+mid} vs ${lo} + ${lo} = ${lo*2}. Difference of ${hi+mid-lo*2}.`,
+      mkTeam('Team A', mkP('Player A1', hi), mkP('Player A2', mid)),
+      mkTeam('Team B', mkP('Player B1', lo), mkP('Player B2', lo)),
+      `Winner's pts = ${base} + ${hi+mid-lo*2} = ${Math.min(base+(hi+mid-lo*2),pot)} &nbsp;·&nbsp; Loser's pts = ${pot} − ${Math.min(base+(hi+mid-lo*2),pot)} = ${pot-Math.min(base+(hi+mid-lo*2),pot)} &nbsp;·&nbsp; Total distributed = ${pot} ✓`
+    )}
+
+    ${scenario(
+      'Close Win',
+      `A narrow victory — every point counts.`,
+      mkTeam('Team A', mkP('Player A1', s2Close), mkP('Player A2', half)),
+      mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', half-1)),
+      `Difference = ${s2Close+half-(half+half-1)} &nbsp;·&nbsp; Winner gets ${base} + ${s2Close+half-(half+half-1)} = ${Math.min(base+(s2Close+half-(half+half-1)),pot)} pts &nbsp;·&nbsp; Loser gets ${pot-Math.min(base+(s2Close+half-(half+half-1)),pot)} pts`
+    )}
+
+    ${scenario(
+      'Draw',
+      `Both teams score identically — each receives the base points.`,
+      mkTeam('Team A', mkP('Player A1', half), mkP('Player A2', half)),
+      mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', half)),
+      `Draw: both teams receive <strong>${base} pts</strong> each. Total distributed = ${pot} ✓`
+    )}
+
+    ${scenario(
+      'Maximum Margin — Score Clamping',
+      `Team A answer everything, Team B score zero. Without clamping, Team B would go negative — so the result is clamped.`,
+      mkTeam('Team A', mkP('Player A1', hi), mkP('Player A2', hi)),
+      mkTeam('Team B', mkP('Player B1', 0), mkP('Player B2', 0)),
+      `Raw winner pts = ${base} + ${hi*2} = ${base+hi*2} — but pot is ${pot}, so clamped to <strong>${pot} pts</strong>. Loser gets <strong>0 pts</strong>. Total distributed = ${pot} ✓`
+    )}
+
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text);letter-spacing:0.06em;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;margin-top:2rem">Absent Players</h2>
+
+    ${scenario(
+      'Ghost Partner',
+      `Player A1's partner slot is permanently set to Ghost (👻). The Ghost always scores 0 — Player A1's score is doubled to form the team total.`,
+      mkTeam('Team A', mkP('Player A1', mid), mkP('👻 Ghost', 0, true)),
+      mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', lo)),
+      `Player A1 scored ${mid}. Ghost scores 0. Team A total = ${mid} × 2 = ${mid*2}. Normal scoring then applies.`
+    )}
+
+    ${scenario(
+      'Drop Out — One Player Absent',
+      `Player A2 has dropped out for this round. Treated identically to a Ghost for this round only — their partner's score is doubled.`,
+      (() => { const t=mkTeam('Team A', mkP('Player A1', mid), mkP('Player A2', 0, false, true)); t.total=mid*2; return t; })(),
+      mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', lo)),
+      `Player A1 scored ${mid}. Player A2 is OUT. Team A total = ${mid} × 2 = ${mid*2}. Player A2 gets N/P for this round — no pts, no W/L/D counted.`
+    )}
+
+    ${scenario(
+      'Drop Out — Both Players Absent',
+      `Both players on Team A have dropped out. The slot is fully absent — Team B receives full pot.`,
+      (() => { const t=mkTeam('Team A', mkP('Player A1', 0, false, true), mkP('Player A2', 0, false, true)); t.total=0; t.forced=true; return t; })(),
+      mkTeam('Team B', mkP('Player B1', half), mkP('Player B2', lo)),
+      `Both Team A players are OUT → Forced Draw. Both teams receive base points (${base} each), regardless of Team B's score.`
+    )}
+
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text);letter-spacing:0.06em;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;margin-top:2rem">Forced Draw</h2>
+
+    ${scenario(
+      'Ghost + Drop Out on Same Team',
+      `One slot is the Ghost (👻). Their partner (Player A2) drops out this round. The team has no real players — Forced Draw.`,
+      (() => { const t=mkTeam('Team A', mkP('👻 Ghost', 0, true), mkP('Player A2', 0, false, true)); t.total=0; t.forced=true; return t; })(),
+      mkTeam('Team B', mkP('Player B1', hi), mkP('Player B2', mid)),
+      `Ghost is always absent. Player A2 dropped out. Team A has nobody → Forced Draw. Both teams get <strong>${base} pts</strong> regardless of scores.`
+    )}
+
+    ${overrideActive ? `
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text);letter-spacing:0.06em;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;margin-top:2rem">Max Score Override Active</h2>
+    <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.85rem;color:var(--text)">
+      Override is set to <strong style="color:var(--accent)">${numQuestionsOverride}</strong>. This replaces the Q × PPQ × 4 formula entirely.<br>
+      Pot = <strong>${pot}</strong> &nbsp;·&nbsp; Base = <strong>${base}</strong> &nbsp;·&nbsp; Individual score inputs still accept 0–${indivMax}.<br>
+      All scenarios above use these override values.
+    </div>` : ''}
+
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn btn-primary" onclick="closeScoringExplainer()">Got it!</button>
+    </div>`;
+
+  document.getElementById('scoring-explainer-content').innerHTML = html;
+  const overlay = document.getElementById('scoring-explainer-overlay');
+  overlay.style.display = 'flex';
+  overlay.scrollTop = 0;
+}
+</script>
+<script>(function(){var s=getLogoSrc(),i=document.querySelector(".nav-logo-img");if(i){if(s)i.src=s;else i.remove();}})();</script>
+</body>
+</html>

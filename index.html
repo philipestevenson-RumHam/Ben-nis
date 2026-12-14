@@ -1,6 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="americana">
 <head>
+<script>/* theme: applied before first paint; kept in sync with the Setup page */
+(function(){var IDS=["americana", "neon", "midnight", "forest", "sunset", "graphite", "daylight"];
+function cur(){try{var t=localStorage.getItem("rr_theme");return IDS.indexOf(t)>-1?t:"americana";}catch(e){return "americana";}}
+window.rrApplyTheme=function(){var t=cur(),d=document.documentElement;if(d.getAttribute("data-theme")!==t){d.setAttribute("data-theme",t);try{window.dispatchEvent(new Event("rr-theme"));}catch(e){}}};
+document.documentElement.setAttribute("data-theme",cur());
+window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===null)window.rrApplyTheme();});
+setInterval(window.rrApplyTheme,1500);})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Americano — Smartphone Quiz Knights</title>
@@ -9,31 +16,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.3.2/gifshot.min.js"></script>
 <style>
-:root {
-  --court: #2d7a3a;
-  --court-light: #3a9e4a;
-  --line: #f5f0e0;
-  --gold: #00d4ff;        /* cyan — brand primary accent */
-  --red: #c0392b;
-  --navy: #12062a;        /* deep violet-black */
-  --slate: #1c0f3a;       /* dark purple */
-  --text: #f0f0ff;
-  --muted: #8a87b0;
-  --card: #1a0e35;        /* rich dark purple card */
-  --card2: #220f40;
-  --accent: #00d4ff;      /* cyan */
-  --accent2: #7c3aed;     /* violet */
-  --win: #27ae60;
-  --lose: #c0392b;
-  --border: rgba(255,255,255,0.1);
-  --grad: linear-gradient(135deg, #00d4ff 0%, #7c3aed 50%, #5b21b6 100%);
-}
+:root{--navy:#12062a;--slate:#1c0f3a;--card:#1a0e35;--card2:#220f40;--text:#f0f0ff;--muted:#8a87b0;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#5b21b6;--gold:#00d4ff;--red:#c0392b;--win:#27ae60;--lose:#c0392b;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:0,212,255;--accent2-rgb:124,58,237;--win-rgb:39,174,96;--lose-rgb:192,57,43;--muted-rgb:138,135,176;--navy-rgb:18,6,42;--slate-rgb:28,15,58;}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: var(--navy);
   background-image:
-    radial-gradient(ellipse at top left, rgba(0,212,255,0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at bottom right, rgba(124,58,237,0.12) 0%, transparent 50%);
+    radial-gradient(ellipse at top left, rgba(var(--accent-rgb),0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(var(--accent2-rgb),0.12) 0%, transparent 50%);
   background-attachment: fixed;
   color: var(--text);
   font-family:'Barlow Condensed',sans-serif;
@@ -62,7 +51,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 
 /* NAV */
 .nav {
-  background: rgba(18,6,42,0.95);
+  background: rgba(var(--navy-rgb),0.95);
   backdrop-filter: blur(12px);
   border-bottom: 2px solid transparent;
   background-clip: padding-box;
@@ -93,7 +82,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   align-items: flex-start;
   justify-content: center;
   padding: 0.4rem 1.1rem;
-  border: 2.5px solid rgba(255,255,255,0.85);
+  border: 2.5px solid rgba(var(--fg),0.85);
   border-radius: 10px;
   gap: 1px;
   line-height: 1;
@@ -114,7 +103,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   font-weight: 600;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.65);
+  color: rgba(var(--fg),0.65);
   line-height: 1;
 }
 .nav-tabs { display:flex; gap:0; }
@@ -143,7 +132,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
 .panel {
   background: var(--card);
-  border: 1px solid rgba(124,58,237,0.25);
+  border: 1px solid rgba(var(--accent2-rgb),0.25);
   border-radius: 12px;
   padding: 1.5rem;
 }
@@ -153,7 +142,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255,255,255,0.04);
+  background: rgba(var(--fg),0.04);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.4rem 0.6rem;
@@ -190,10 +179,10 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.btn-primary { background: var(--grad); color: #fff; border: none; }
+.btn-primary { background: var(--grad); color:var(--on-accent); border: none; }
 .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-.btn-secondary { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { background: rgba(255,255,255,0.15); }
+.btn-secondary { background: rgba(var(--fg),0.1); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: rgba(var(--fg),0.15); }
 .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
 
 /* SCHEDULE INFO */
@@ -259,7 +248,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 .team-col { display: flex; flex-direction: column; gap: 0.4rem; }
 .team-side-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .player-badge {
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.3rem 0.6rem;
@@ -270,8 +259,8 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   text-overflow: ellipsis;
 }
 .player-input.is-ghost {
-  border-color: rgba(138,155,176,0.4);
-  background: rgba(138,155,176,0.06);
+  border-color: rgba(var(--muted-rgb),0.4);
+  background: rgba(var(--muted-rgb),0.06);
 }
 .ghost-toggle {
   background: transparent;
@@ -289,7 +278,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   letter-spacing: 0.05em;
 }
 .ghost-toggle:hover { border-color: var(--muted); }
-.ghost-toggle.active { background: rgba(138,155,176,0.2); border-color: var(--muted); color: var(--text); }
+.ghost-toggle.active { background: rgba(var(--muted-rgb),0.2); border-color: var(--muted); color: var(--text); }
 .vs-label { font-family:'Barlow Condensed',sans-serif;font-weight:800; font-size:1.4rem; color: var(--muted); text-align:center; display:flex; align-items:center; justify-content:center; }
 
 /* Score input */
@@ -299,7 +288,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 .score-individual input {
   width: 48px;
   text-align: center;
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.4rem;
@@ -335,7 +324,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   gap: 1rem;
 }
 .bye-badge {
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   font-family:'Barlow Condensed',sans-serif;font-weight:800;
@@ -366,9 +355,9 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 .leaderboard-table th:nth-child(2) { text-align: left; }
 .leaderboard-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .leaderboard-table td:nth-child(2) { text-align: left; white-space: normal; }
-.leaderboard-table tr:hover td { background: rgba(255,255,255,0.03); }
+.leaderboard-table tr:hover td { background: rgba(var(--fg),0.03); }
 .player-cell { display: flex; align-items: center; gap: 0.5rem; }
-.player-thumb { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
+.player-thumb { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(var(--fg),0.15); flex-shrink: 0; }
 .rank-badge {
   display: inline-flex;
   align-items: center;
@@ -378,19 +367,19 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   font-family:'Barlow Condensed',sans-serif;font-weight:800;
   font-size: 1rem;
 }
-.rank-1 { background: linear-gradient(135deg,#00d4ff,#7c3aed); color: #fff; }
-.rank-2 { background: #a8a9ad; color: var(--navy); }
-.rank-3 { background: #ad7b4b; color: var(--navy); }
+.rank-1 { background: linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--on-accent); }
+.rank-2 { background: #a8a9ad; color:#12062a; }
+.rank-3 { background: #ad7b4b; color:#12062a; }
 .rank-n { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 
 /* Progress bar */
-.prog-bar { background: rgba(255,255,255,0.1); border-radius: 99px; height: 6px; overflow: hidden; }
+.prog-bar { background: rgba(var(--fg),0.1); border-radius: 99px; height: 6px; overflow: hidden; }
 .prog-fill { background: var(--grad); height: 100%; border-radius: 99px; transition: width 0.4s; }
 
 /* Alert */
 .alert {
-  background: rgba(0,212,255,0.08);
-  border: 1px solid rgba(0,212,255,0.3);
+  background: rgba(var(--accent-rgb),0.08);
+  border: 1px solid rgba(var(--accent-rgb),0.3);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
@@ -410,7 +399,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   white-space: nowrap;
 }
 .matrix-table th, .matrix-table td {
-  border: 1px solid rgba(255,255,255,0.07);
+  border: 1px solid rgba(var(--fg),0.07);
   padding: 0;
 }
 .matrix-corner {
@@ -468,16 +457,16 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 }
 .matrix-cell:hover { filter: brightness(1.3); }
 /* self — diagonal */
-.mc-self { background: rgba(255,255,255,0.04); }
+.mc-self { background: rgba(var(--fg),0.04); }
 /* not yet played */
-.mc-none-vs  { background: rgba(255,255,255,0.03); color: var(--muted); }
-.mc-none-w   { background: rgba(255,255,255,0.03); color: var(--muted); }
+.mc-none-vs  { background: rgba(var(--fg),0.03); color: var(--muted); }
+.mc-none-w   { background: rgba(var(--fg),0.03); color: var(--muted); }
 /* played exactly once — good */
-.mc-once-vs  { background: rgba(39,174,96,0.22);  color: #5dbb82; font-weight:700; }
-.mc-once-w   { background: rgba(79,195,247,0.18); color: #7acfe8; font-weight:700; }
+.mc-once-vs  { background: rgba(var(--win-rgb),0.22);  color: #5dbb82; font-weight:700; }
+.mc-once-w   { background: rgba(var(--accent-rgb),0.18); color: var(--accent); font-weight:700; }
 /* played more than once — flag */
-.mc-multi-vs { background: rgba(0,212,255,0.15); color: var(--accent); font-weight:700; }
-.mc-multi-w  { background: rgba(192,57,43,0.28);  color: #e07060; font-weight:700; }
+.mc-multi-vs { background: rgba(var(--accent-rgb),0.15); color: var(--accent); font-weight:700; }
+.mc-multi-w  { background: rgba(var(--lose-rgb),0.28);  color: #e07060; font-weight:700; }
 
 .fixtures-legend {
   display: flex;
@@ -532,7 +521,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 }
 .extra-player-row label { font-size:0.78rem; color:var(--muted); white-space:nowrap; }
 .extra-player-row input[type="text"] {
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.45rem 0.6rem;
@@ -544,7 +533,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 }
 .extra-player-row input[type="text"]:focus { border-color: var(--accent); }
 .extra-player-row select {
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.45rem 0.5rem;
@@ -626,9 +615,9 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   transition: background 0.12s;
   background: var(--card);
 }
-.dropout-cell:hover { background: rgba(255,255,255,0.05); }
-.dropout-cell.is-out { background: rgba(192,57,43,0.25); color: var(--lose); }
-.dropout-cell.is-ghost-slot { background: rgba(255,255,255,0.03); cursor: default; }
+.dropout-cell:hover { background: rgba(var(--fg),0.05); }
+.dropout-cell.is-out { background: rgba(var(--lose-rgb),0.25); color: var(--lose); }
+.dropout-cell.is-ghost-slot { background: rgba(var(--fg),0.03); cursor: default; }
 .dropout-legend { display:flex; gap:1.5rem; flex-wrap:wrap; margin-bottom:1rem; font-size:0.8rem; align-items:center; }
 .dropout-legend-item { display:flex; align-items:center; gap:0.4rem; }
 .dropout-legend-swatch { width:18px;height:18px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.7rem; }
@@ -661,7 +650,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   border-top: 1px solid var(--border);
   transition: background 0.12s;
 }
-.ss-list-row:hover { background: rgba(255,255,255,0.03); }
+.ss-list-row:hover { background: rgba(var(--fg),0.03); }
 .ss-partner-badge {
   font-size: 0.8rem;
   font-weight: 500;
@@ -680,7 +669,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   text-overflow: ellipsis;
   padding-right: 0.5rem;
 }
-.ss-list-row:hover { background: rgba(255,255,255,0.03); }
+.ss-list-row:hover { background: rgba(var(--fg),0.03); }
 .ss-num {
   font-family:'Barlow Condensed',sans-serif;font-weight:800;
   font-size: 1.1rem;
@@ -693,7 +682,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 .ss-score-input {
   width: 68px;
   text-align: center;
-  background: rgba(255,255,255,0.07);
+  background: rgba(var(--fg),0.07);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.4rem 0.3rem;
@@ -704,7 +693,7 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
   outline: none;
   transition: border-color 0.2s, background 0.2s;
 }
-.ss-score-input:focus { border-color: var(--accent); background: rgba(0,212,255,0.06); }
+.ss-score-input:focus { border-color: var(--accent); background: rgba(var(--accent-rgb),0.06); }
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -718,117 +707,146 @@ h1, h2, h3, .display { font-family:'Barlow Condensed',sans-serif;font-weight:800
 /* toggle buttons on the round bars (Show Leaderboard / Play Cycle) */
 .lb-toggle-btn{height:40px;border-radius:20px;border:2px solid var(--border);background:transparent;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;padding:0 1rem;margin-left:.5rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
 .lb-toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
-.lb-toggle-btn.active{background:var(--grad);border-color:transparent;color:#fff}
+.lb-toggle-btn.active{background:var(--grad);border-color:transparent;color:var(--on-accent)}
 /* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
-:root{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
+html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
 --navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
 --win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#D9381E,#D9381E);
 --burst:repeating-conic-gradient(from 0deg at 88% -8%,#247C8B 0 5deg,#1E6F7C 5deg 10deg)}
-body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
-body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-::selection{background:var(--mustard);color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
-.logo-img,.nav-logo-img{mix-blend-mode:multiply;display:block}
+:where(html[data-theme="americana"]) body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
+:where(html[data-theme="americana"]) body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
+:where(html[data-theme="americana"]) body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:where(html[data-theme="americana"]) ::selection{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) button:focus-visible, :where(html[data-theme="americana"]) input:focus-visible, :where(html[data-theme="americana"]) select:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+:where(html[data-theme="americana"]) .logo-img, :where(html[data-theme="americana"]) .nav-logo-img{mix-blend-mode:multiply;display:block}
 
-h1,.nav-logo-main,.panel h2{font-family:'Alfa Slab One',serif!important;font-weight:400!important}
-.grad-text{background:none;-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:3px 3px 0 var(--ink)}
-.page{background:var(--paper);border:4px solid var(--ink);border-radius:8px;box-shadow:8px 8px 0 var(--ink);margin:1.5rem auto 3rem;width:calc(100% - 2rem)}
-.nav{background:var(--mustard);border-bottom:4px solid var(--ink);backdrop-filter:none;padding:0 1.5rem;gap:1.2rem;flex-wrap:wrap}
-.nav::after{display:none}
-.nav-logo{gap:.8rem}
-.nav-logo-img{height:48px;width:auto;transform:rotate(-6deg)}
-.nav-logo-badge{background:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--tomato);transform:rotate(-2deg);padding:.35rem 1rem}
-.nav-logo-main{background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);font-size:1.5rem;letter-spacing:.03em}
-.nav-logo-sub{color:var(--paper);font-size:.66rem;font-weight:700;letter-spacing:.2em}
-.nav-tabs{flex-wrap:wrap}
-.nav-tab{color:var(--ink);font-weight:700;font-size:1rem;border:3px solid transparent;border-radius:4px;margin:.5rem .15rem;padding:.3rem .9rem;letter-spacing:.06em}
-.nav-tab:hover{background:var(--paper2);color:var(--ink)}
-.nav-tab.active{background:var(--ink);color:var(--mustard);border-color:var(--ink);box-shadow:3px 3px 0 var(--tomato)}
-.panel,.court-card,.stat-box,.ss-list,.bye-card{background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
-.panel h2{color:var(--ink);font-size:1.2rem;border-bottom:4px solid var(--tomato);display:inline-block;padding-bottom:.1rem}
-.stat-box{background:var(--mustard)}
-.stat-box .num{color:var(--ink);font-size:2.8rem}
-.stat-box .lbl{color:var(--ink);font-weight:700}
-.btn,.lb-toggle-btn,.round-btn,.ghost-toggle,.player-count-btn{border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-.btn:hover,.lb-toggle-btn:hover,.round-btn:hover,.ghost-toggle:hover,.player-count-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn:active,.lb-toggle-btn:active,.round-btn:active,.ghost-toggle:active,.player-count-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn{border-radius:6px;font-size:1rem;letter-spacing:.06em;font-weight:700}
-.btn-primary{background:var(--tomato);color:var(--paper2)}
-.btn-primary:hover{opacity:1}
-.btn-secondary{background:var(--paper2);color:var(--ink)}
-.btn-secondary:hover{background:var(--mustard)}
-.round-btn,.lb-toggle-btn,.ghost-toggle{background:var(--paper2);color:var(--ink)}
-.round-btn:hover,.lb-toggle-btn:hover,.ghost-toggle:hover{background:var(--mustard);color:var(--ink)}
-.round-btn.active,.lb-toggle-btn.active,.ghost-toggle.active{background:var(--tomato);color:var(--paper2)}
-.round-btn.complete{background:var(--teal);color:var(--paper2)}
-.player-count-btn{background:var(--paper2)!important;color:var(--ink)!important;font-weight:700}
-.player-count-btn.active{background:var(--tomato)!important;color:var(--paper2)!important}
-.player-input,.extra-player-row input[type=text],.extra-player-row select,.score-individual input,.ss-score-input{background:#FFFBEB;border:2px solid var(--ink);border-radius:4px;color:var(--ink)}
-.player-input input{color:var(--ink);font-weight:600}
-.player-input.is-ghost{background:var(--paper);border-style:dashed;border-color:var(--muted)}
-.score-individual input:focus,.ss-score-input:focus,.extra-player-row input[type=text]:focus,.extra-player-row select:focus{border-color:var(--ink);background:#fff;outline:3px solid var(--mustard)}
-.court-header{background:var(--teal);border-bottom:3px solid var(--ink)}
-.courts-grid .court-card:nth-child(even) .court-header{background:var(--tomato)}
-.court-label{color:var(--paper2);text-shadow:2px 2px 0 var(--ink);font-size:1.5rem}
-.player-badge{background:var(--paper);border:2px solid var(--ink);border-radius:4px;font-weight:700}
-.vs-label,.vs-divider{color:var(--tomato)}
-.bye-badge{background:var(--mustard);border:2px solid var(--ink);color:var(--ink)}
-.leaderboard-table th,.matrix-corner,.matrix-col-header,.matrix-row-header,.dropout-player-header,.dropout-round-header,.ss-list-header{background:var(--ink);color:var(--paper)}
-.matrix-col-header div,.dropout-player-header{color:var(--paper)}
-.matrix-row-header span,.dropout-player-header span,.dropout-round-header{color:var(--mustard)}
-.dropout-round-header.complete{color:#7FD6A0}
-.leaderboard-table tr:hover td{background:rgba(217,56,30,.09)}
-.matrix-table th,.matrix-table td,.dropout-table th,.dropout-table td{border-color:rgba(23,17,13,.3)}
-.mc-self{background:rgba(23,17,13,.12)}
-.mc-none-vs,.mc-none-w{background:transparent;color:var(--muted)}
-.mc-once-vs{background:#8CCFA3;color:#0E3B22}
-.mc-once-w{background:#9ED3DA;color:#10424B}
-.mc-multi-vs{background:var(--mustard);color:var(--ink)}
-.mc-multi-w{background:#E9745F;color:#4A0F06}
-.dropout-name-cell,.dropout-cell{background:var(--paper2)}
-.dropout-cell:hover{background:var(--mustard)}
-.dropout-cell.is-out{background:#E9745F;color:var(--ink)}
-.dropout-cell.is-ghost-slot{background:rgba(23,17,13,.1)}
-.rank-badge{border:2px solid var(--ink);width:28px;height:28px;font-size:.95rem}
-.rank-1{background:var(--mustard);color:var(--ink)}
-.rank-2{background:#CFC8B8;color:var(--ink)}
-.rank-3{background:#C98A4B;color:var(--ink)}
-.rank-n{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-.player-thumb{border:2px solid var(--ink)}
-.ss-list-header{color:var(--mustard)}
-.ss-list-row:hover{background:rgba(244,183,49,.28)}
-.ss-partner-badge{color:var(--teal);font-weight:700}
-.ss-opponent-badge{color:var(--tomato);font-weight:600}
-.fixtures-tabs{border-bottom:3px solid var(--ink)}
-.fixtures-tab{color:var(--ink);font-weight:700;border-bottom-width:4px}
-.fixtures-tab.active{color:var(--tomato);border-bottom-color:var(--tomato)}
-.prog-bar{background:var(--paper);border:2px solid var(--ink);height:12px}
-.prog-fill{background:repeating-linear-gradient(-45deg,#D9381E 0 8px,#B82D16 8px 16px)}
-.alert{background:var(--mustard);border:3px solid var(--ink);color:var(--ink);font-weight:600;box-shadow:3px 3px 0 var(--ink)}
-@media (max-width:768px){.page{width:calc(100% - 1rem);padding:1rem}.nav{padding:0 .75rem}}
+:where(html[data-theme="americana"]) h1, :where(html[data-theme="americana"]) .nav-logo-main, :where(html[data-theme="americana"]) .panel h2{font-family:'Alfa Slab One',serif!important;font-weight:400!important}
+:where(html[data-theme="americana"]) .grad-text{background:none;-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:3px 3px 0 var(--ink)}
+:where(html[data-theme="americana"]) .page{background:var(--paper);border:4px solid var(--ink);border-radius:8px;box-shadow:8px 8px 0 var(--ink);margin:1.5rem auto 3rem;width:calc(100% - 2rem)}
+:where(html[data-theme="americana"]) .nav{background:var(--mustard);border-bottom:4px solid var(--ink);backdrop-filter:none;padding:0 1.5rem;gap:1.2rem;flex-wrap:wrap}
+:where(html[data-theme="americana"]) .nav::after{display:none}
+:where(html[data-theme="americana"]) .nav-logo{gap:.8rem}
+:where(html[data-theme="americana"]) .nav-logo-img{height:48px;width:auto;transform:rotate(-6deg)}
+:where(html[data-theme="americana"]) .nav-logo-badge{background:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--tomato);transform:rotate(-2deg);padding:.35rem 1rem}
+:where(html[data-theme="americana"]) .nav-logo-main{background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);font-size:1.5rem;letter-spacing:.03em}
+:where(html[data-theme="americana"]) .nav-logo-sub{color:var(--paper);font-size:.66rem;font-weight:700;letter-spacing:.2em}
+:where(html[data-theme="americana"]) .nav-tabs{flex-wrap:wrap}
+:where(html[data-theme="americana"]) .nav-tab{color:var(--ink);font-weight:700;font-size:1rem;border:3px solid transparent;border-radius:4px;margin:.5rem .15rem;padding:.3rem .9rem;letter-spacing:.06em}
+:where(html[data-theme="americana"]) .nav-tab:hover{background:var(--paper2);color:var(--ink)}
+:where(html[data-theme="americana"]) .nav-tab.active{background:var(--ink);color:var(--mustard);border-color:var(--ink);box-shadow:3px 3px 0 var(--tomato)}
+:where(html[data-theme="americana"]) .panel, :where(html[data-theme="americana"]) .court-card, :where(html[data-theme="americana"]) .stat-box, :where(html[data-theme="americana"]) .ss-list, :where(html[data-theme="americana"]) .bye-card{background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+:where(html[data-theme="americana"]) .panel h2{color:var(--ink);font-size:1.2rem;border-bottom:4px solid var(--tomato);display:inline-block;padding-bottom:.1rem}
+:where(html[data-theme="americana"]) .stat-box{background:var(--mustard)}
+:where(html[data-theme="americana"]) .stat-box .num{color:var(--ink);font-size:2.8rem}
+:where(html[data-theme="americana"]) .stat-box .lbl{color:var(--ink);font-weight:700}
+:where(html[data-theme="americana"]) .btn, :where(html[data-theme="americana"]) .lb-toggle-btn, :where(html[data-theme="americana"]) .round-btn, :where(html[data-theme="americana"]) .ghost-toggle, :where(html[data-theme="americana"]) .player-count-btn{border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+:where(html[data-theme="americana"]) .btn:hover, :where(html[data-theme="americana"]) .lb-toggle-btn:hover, :where(html[data-theme="americana"]) .round-btn:hover, :where(html[data-theme="americana"]) .ghost-toggle:hover, :where(html[data-theme="americana"]) .player-count-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+:where(html[data-theme="americana"]) .btn:active, :where(html[data-theme="americana"]) .lb-toggle-btn:active, :where(html[data-theme="americana"]) .round-btn:active, :where(html[data-theme="americana"]) .ghost-toggle:active, :where(html[data-theme="americana"]) .player-count-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+:where(html[data-theme="americana"]) .btn{border-radius:6px;font-size:1rem;letter-spacing:.06em;font-weight:700}
+:where(html[data-theme="americana"]) .btn-primary{background:var(--tomato);color:var(--paper2)}
+:where(html[data-theme="americana"]) .btn-primary:hover{opacity:1}
+:where(html[data-theme="americana"]) .btn-secondary{background:var(--paper2);color:var(--ink)}
+:where(html[data-theme="americana"]) .btn-secondary:hover{background:var(--mustard)}
+:where(html[data-theme="americana"]) .round-btn, :where(html[data-theme="americana"]) .lb-toggle-btn, :where(html[data-theme="americana"]) .ghost-toggle{background:var(--paper2);color:var(--ink)}
+:where(html[data-theme="americana"]) .round-btn:hover, :where(html[data-theme="americana"]) .lb-toggle-btn:hover, :where(html[data-theme="americana"]) .ghost-toggle:hover{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) .round-btn.active, :where(html[data-theme="americana"]) .lb-toggle-btn.active, :where(html[data-theme="americana"]) .ghost-toggle.active{background:var(--tomato);color:var(--paper2)}
+:where(html[data-theme="americana"]) .round-btn.complete{background:var(--teal);color:var(--paper2)}
+:where(html[data-theme="americana"]) .player-count-btn{background:var(--paper2)!important;color:var(--ink)!important;font-weight:700}
+:where(html[data-theme="americana"]) .player-count-btn.active{background:var(--tomato)!important;color:var(--paper2)!important}
+:where(html[data-theme="americana"]) .player-input, :where(html[data-theme="americana"]) .extra-player-row input[type=text], :where(html[data-theme="americana"]) .extra-player-row select, :where(html[data-theme="americana"]) .score-individual input, :where(html[data-theme="americana"]) .ss-score-input{background:#FFFBEB;border:2px solid var(--ink);border-radius:4px;color:var(--ink)}
+:where(html[data-theme="americana"]) .player-input input{color:var(--ink);font-weight:600}
+:where(html[data-theme="americana"]) .player-input.is-ghost{background:var(--paper);border-style:dashed;border-color:var(--muted)}
+:where(html[data-theme="americana"]) .score-individual input:focus, :where(html[data-theme="americana"]) .ss-score-input:focus, :where(html[data-theme="americana"]) .extra-player-row input[type=text]:focus, :where(html[data-theme="americana"]) .extra-player-row select:focus{border-color:var(--ink);background:#fff;outline:3px solid var(--mustard)}
+:where(html[data-theme="americana"]) .court-header{background:var(--teal);border-bottom:3px solid var(--ink)}
+:where(html[data-theme="americana"]) .courts-grid .court-card:nth-child(even) .court-header{background:var(--tomato)}
+:where(html[data-theme="americana"]) .court-label{color:var(--paper2);text-shadow:2px 2px 0 var(--ink);font-size:1.5rem}
+:where(html[data-theme="americana"]) .player-badge{background:var(--paper);border:2px solid var(--ink);border-radius:4px;font-weight:700}
+:where(html[data-theme="americana"]) .vs-label, :where(html[data-theme="americana"]) .vs-divider{color:var(--tomato)}
+:where(html[data-theme="americana"]) .bye-badge{background:var(--mustard);border:2px solid var(--ink);color:var(--ink)}
+:where(html[data-theme="americana"]) .leaderboard-table th, :where(html[data-theme="americana"]) .matrix-corner, :where(html[data-theme="americana"]) .matrix-col-header, :where(html[data-theme="americana"]) .matrix-row-header, :where(html[data-theme="americana"]) .dropout-player-header, :where(html[data-theme="americana"]) .dropout-round-header, :where(html[data-theme="americana"]) .ss-list-header{background:var(--ink);color:var(--paper)}
+:where(html[data-theme="americana"]) .matrix-col-header div, :where(html[data-theme="americana"]) .dropout-player-header{color:var(--paper)}
+:where(html[data-theme="americana"]) .matrix-row-header span, :where(html[data-theme="americana"]) .dropout-player-header span, :where(html[data-theme="americana"]) .dropout-round-header{color:var(--mustard)}
+:where(html[data-theme="americana"]) .dropout-round-header.complete{color:#7FD6A0}
+:where(html[data-theme="americana"]) .leaderboard-table tr:hover td{background:rgba(217,56,30,.09)}
+:where(html[data-theme="americana"]) .matrix-table th, :where(html[data-theme="americana"]) .matrix-table td, :where(html[data-theme="americana"]) .dropout-table th, :where(html[data-theme="americana"]) .dropout-table td{border-color:rgba(23,17,13,.3)}
+:where(html[data-theme="americana"]) .mc-self{background:rgba(23,17,13,.12)}
+:where(html[data-theme="americana"]) .mc-none-vs, :where(html[data-theme="americana"]) .mc-none-w{background:transparent;color:var(--muted)}
+:where(html[data-theme="americana"]) .mc-once-vs{background:#8CCFA3;color:#0E3B22}
+:where(html[data-theme="americana"]) .mc-once-w{background:#9ED3DA;color:#10424B}
+:where(html[data-theme="americana"]) .mc-multi-vs{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) .mc-multi-w{background:#E9745F;color:#4A0F06}
+:where(html[data-theme="americana"]) .dropout-name-cell, :where(html[data-theme="americana"]) .dropout-cell{background:var(--paper2)}
+:where(html[data-theme="americana"]) .dropout-cell:hover{background:var(--mustard)}
+:where(html[data-theme="americana"]) .dropout-cell.is-out{background:#E9745F;color:var(--ink)}
+:where(html[data-theme="americana"]) .dropout-cell.is-ghost-slot{background:rgba(23,17,13,.1)}
+:where(html[data-theme="americana"]) .rank-badge{border:2px solid var(--ink);width:28px;height:28px;font-size:.95rem}
+:where(html[data-theme="americana"]) .rank-1{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-2{background:#CFC8B8;color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-3{background:#C98A4B;color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-n{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+:where(html[data-theme="americana"]) .player-thumb{border:2px solid var(--ink)}
+:where(html[data-theme="americana"]) .ss-list-header{color:var(--mustard)}
+:where(html[data-theme="americana"]) .ss-list-row:hover{background:rgba(244,183,49,.28)}
+:where(html[data-theme="americana"]) .ss-partner-badge{color:var(--teal);font-weight:700}
+:where(html[data-theme="americana"]) .ss-opponent-badge{color:var(--tomato);font-weight:600}
+:where(html[data-theme="americana"]) .fixtures-tabs{border-bottom:3px solid var(--ink)}
+:where(html[data-theme="americana"]) .fixtures-tab{color:var(--ink);font-weight:700;border-bottom-width:4px}
+:where(html[data-theme="americana"]) .fixtures-tab.active{color:var(--tomato);border-bottom-color:var(--tomato)}
+:where(html[data-theme="americana"]) .prog-bar{background:var(--paper);border:2px solid var(--ink);height:12px}
+:where(html[data-theme="americana"]) .prog-fill{background:repeating-linear-gradient(-45deg,#D9381E 0 8px,#B82D16 8px 16px)}
+:where(html[data-theme="americana"]) .alert{background:var(--mustard);border:3px solid var(--ink);color:var(--ink);font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+@media (max-width:768px){:where(html[data-theme="americana"]) .page{width:calc(100% - 1rem);padding:1rem}:where(html[data-theme="americana"]) .nav{padding:0 .75rem}}
 
 /* ===== ONE LOGO, EVERYWHERE: transparent PNG, no blend modes ===== */
-body::before{opacity:.07;mix-blend-mode:normal}
-.logo-img,.nav-logo-img{mix-blend-mode:normal;height:48px;width:auto;transform:rotate(-6deg);filter:none}
-.header>.logo-img{height:48px;transform:translateY(-50%) rotate(-6deg)}
+:where(html[data-theme="americana"]) body::before{opacity:.07;mix-blend-mode:normal}
+:where(html[data-theme="americana"]) .logo-img, :where(html[data-theme="americana"]) .nav-logo-img{mix-blend-mode:normal;height:48px;width:auto;transform:rotate(-6deg);filter:none}
+:where(html[data-theme="americana"]) .header>.logo-img{height:48px;transform:translateY(-50%) rotate(-6deg)}
 
 /* ===== READABILITY PASS ===== */
-:root{--muted:#47392A;--accent:#B52A12}
-body::after{display:none}
-body::before{opacity:.045}
-body{font-weight:600;letter-spacing:.01em}
-td,th,input,select,.player-badge,.ss-name{font-weight:700}
-.ss-opponent-badge{color:var(--accent)}
-.stat-box .lbl,.team-side-label,.score-label{color:var(--ink);font-weight:700}
-.panel p,.page p{color:#3A2E20!important}
-html{font-size:112%}
+html[data-theme="americana"]{--muted:#47392A;--accent:#B52A12}
+:where(html[data-theme="americana"]) body::after{display:none}
+:where(html[data-theme="americana"]) body::before{opacity:.045}
+:where(html[data-theme="americana"]) body{font-weight:600;letter-spacing:.01em}
+:where(html[data-theme="americana"]) td, :where(html[data-theme="americana"]) th, :where(html[data-theme="americana"]) input, :where(html[data-theme="americana"]) select, :where(html[data-theme="americana"]) .player-badge, :where(html[data-theme="americana"]) .ss-name{font-weight:700}
+:where(html[data-theme="americana"]) .ss-opponent-badge{color:var(--accent)}
+:where(html[data-theme="americana"]) .stat-box .lbl, :where(html[data-theme="americana"]) .team-side-label, :where(html[data-theme="americana"]) .score-label{color:var(--ink);font-weight:700}
+:where(html[data-theme="americana"]) .panel p, :where(html[data-theme="americana"]) .page p{color:#3A2E20!important}
+:where(html[data-theme="americana"]){font-size:112%}
 
 
 /* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
-body::before{z-index:0!important;opacity:.12!important}
-body::after{display:none!important}
-.page{position:relative;z-index:1}
+:where(html[data-theme="americana"]) body::before{z-index:0!important;opacity:.06!important}
+:where(html[data-theme="americana"]) body::after{display:none!important}
+:where(html[data-theme="americana"]) .page{position:relative;z-index:1}
+
+/* ===== COLOUR THEMES (picked on the Setup page, stored in localStorage "rr_theme", read by all three pages) =====
+   Americana is the skin above (scoped to data-theme="americana"). Neon Night is the base :root. */
+html[data-theme="midnight"]{--navy:#0a1428;--slate:#0f1f3d;--card:#0d1a33;--card2:#132548;--text:#eaf2ff;--muted:#8497b8;--accent:#38bdf8;--accent2:#6366f1;--accent3:#3730a3;--gold:#38bdf8;--red:#ef4444;--win:#22c55e;--lose:#ef4444;--court:#1d6fa5;--court-light:#2b8fd0;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#04121f;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:56,189,248;--accent2-rgb:99,102,241;--win-rgb:34,197,94;--lose-rgb:239,68,68;--muted-rgb:132,151,184;--navy-rgb:10,20,40;--slate-rgb:15,31,61;}
+html[data-theme="forest"]{--navy:#08140d;--slate:#0f2417;--card:#0c1d13;--card2:#14301e;--text:#eefaf0;--muted:#84a38e;--accent:#4ade80;--accent2:#a3e635;--accent3:#4d7c0f;--gold:#4ade80;--red:#e5484d;--win:#22c55e;--lose:#e5484d;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#052e16;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:74,222,128;--accent2-rgb:163,230,53;--win-rgb:34,197,94;--lose-rgb:229,72,77;--muted-rgb:132,163,142;--navy-rgb:8,20,13;--slate-rgb:15,36,23;}
+html[data-theme="sunset"]{--navy:#1f0a14;--slate:#2e1020;--card:#270d1b;--card2:#38152a;--text:#fff1ec;--muted:#b58a96;--accent:#f97316;--accent2:#ec4899;--accent3:#9d174d;--gold:#f97316;--red:#ef4444;--win:#34d399;--lose:#ef4444;--court:#b4532a;--court-light:#d96a38;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:249,115,22;--accent2-rgb:236,72,153;--win-rgb:52,211,153;--lose-rgb:239,68,68;--muted-rgb:181,138,150;--navy-rgb:31,10,20;--slate-rgb:46,16,32;}
+html[data-theme="graphite"]{--navy:#121214;--slate:#1b1b1f;--card:#18181b;--card2:#222226;--text:#f4f4f5;--muted:#8e8e98;--accent:#fbbf24;--accent2:#f59e0b;--accent3:#b45309;--gold:#fbbf24;--red:#ef4444;--win:#22c55e;--lose:#ef4444;--court:#3f3f46;--court-light:#52525b;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#1a1204;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:251,191,36;--accent2-rgb:245,158,11;--win-rgb:34,197,94;--lose-rgb:239,68,68;--muted-rgb:142,142,152;--navy-rgb:18,18,20;--slate-rgb:27,27,31;}
+html[data-theme="daylight"]{--navy:#f3f5fa;--slate:#e6eaf3;--card:#ffffff;--card2:#f0f3f9;--text:#172033;--muted:#5d6b86;--accent:#2563eb;--accent2:#7c3aed;--accent3:#4c1d95;--gold:#2563eb;--red:#b91c1c;--win:#15803d;--lose:#b91c1c;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(23,32,51,0.14);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:23,32,51;--accent-rgb:37,99,235;--accent2-rgb:124,58,237;--win-rgb:21,128,61;--lose-rgb:185,28,28;--muted-rgb:93,107,134;--navy-rgb:243,245,250;--slate-rgb:230,234,243;}
+
+/* theme picker (Setup page) */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem;margin-top:1rem}
+.theme-card{cursor:pointer;border:2px solid var(--border);border-radius:10px;padding:.55rem;background:rgba(var(--fg),0.04);color:var(--text);font-family:inherit;text-align:left;transition:transform .12s,border-color .12s}
+.theme-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.theme-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.theme-card .tc-name{display:block;font-weight:700;font-size:1rem;letter-spacing:.03em}
+.theme-card .tc-note{display:block;font-size:.78rem;color:var(--muted)}
+.theme-preview{display:flex;align-items:stretch;gap:5px;height:48px;border-radius:6px;padding:6px;margin-bottom:.5rem;border:1px solid rgba(128,128,128,.35)}
+.theme-preview span{display:block;border-radius:3px}
+.theme-preview .tp-card{flex:1.6;border:1px solid rgba(128,128,128,.25)}
+.theme-preview .tp-a,.theme-preview .tp-b{flex:.5}
+.theme-card.active .tc-name::after{content:" \2713";color:var(--accent)}
+:where(html[data-theme="americana"]) .theme-card{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--paper)}
+:where(html[data-theme="americana"]) .theme-card.active{background:var(--mustard);box-shadow:3px 3px 0 var(--tomato)}
+
+/* ===== LOGO SIZE: same size/tilt in every theme (previously only Americana set it, so other themes showed the raw image size) ===== */
+html:not([data-theme="americana"]) .nav-logo-img{display:block;height:48px;width:auto;flex-shrink:0;transform:rotate(-6deg);margin-right:.6rem}
+
+/* ===== BACKGROUND LOGO TILE: halved on the light themes (Americana .12 -> .06, Daylight .04 -> .02); dark themes unchanged ===== */
+html[data-theme="daylight"] body::before{opacity:.02}
 </style>
 </head>
 <body>
@@ -881,20 +899,20 @@ body::after{display:none!important}
             <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Questions per player per set</label>
             <input type="number" id="num-questions" min="1" max="100" value="10"
               oninput="updateQuestionInfo()"
-              style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+              style="width:80px;text-align:center;background:rgba(var(--fg),0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
           </div>
           <div>
             <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Points per question</label>
             <input type="number" id="num-ppq" min="1" max="100" value="1"
               oninput="updateQuestionInfo()"
-              style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+              style="width:80px;text-align:center;background:rgba(var(--fg),0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
           </div>
           <div>
             <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.5rem">Max Score Override</label>
             <div style="display:flex;align-items:center;gap:0.5rem">
               <input type="number" id="num-questions-override" min="1" max="999" placeholder="—"
                 oninput="updateOverride()"
-                style="width:80px;text-align:center;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
+                style="width:80px;text-align:center;background:rgba(var(--fg),0.07);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:600;outline:none;">
               <span style="font-size:0.8rem;color:var(--muted);line-height:1.4">If set, replaces<br>Q × PPQ<br>for pts calculation</span>
             </div>
           </div>
@@ -918,7 +936,7 @@ body::after{display:none!important}
 
       <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
         <label style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:0.4rem">Player Images (OBS Overlay)</label>
-        <p style="font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem;line-height:1.5">Name each image file after the player (e.g. <code style="background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:3px">John.png</code>). A square photo will appear beside each name on the OBS screen.</p>
+        <p style="font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem;line-height:1.5">Name each image file after the player (e.g. <code style="background:rgba(var(--fg),0.1);padding:1px 4px;border-radius:3px">John.png</code>). A square photo will appear beside each name on the OBS screen.</p>
         <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
           <button class="btn btn-secondary btn-sm" onclick="document.getElementById('player-image-input').click()">🖼️ Upload Images</button>
           <span id="player-image-count" style="font-size:0.85rem;color:var(--muted)">No images loaded</span>
@@ -927,6 +945,12 @@ body::after{display:none!important}
         <input type="file" id="player-image-input" accept="image/*" multiple style="display:none" onchange="loadPlayerImages(this)">
       </div>
     </div>
+  </div>
+
+  <div class="panel" id="theme-panel" style="margin-top:1.5rem">
+    <h2>Colour Theme</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-top:0.5rem">Applies to this page, the Live Leaderboard and the OBS Overlay. Open pages update by themselves within a couple of seconds.</p>
+    <div class="theme-grid" id="theme-grid"></div>
   </div>
 </div>
 
@@ -1082,11 +1106,11 @@ body::after{display:none!important}
 
   <div class="fixtures-legend">
     <span style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.07em">Key:</span>
-    <div class="legend-item"><div class="legend-swatch" style="background:rgba(39,174,96,0.22)"></div><span>Once ✓</span></div>
-    <div class="legend-item"><div class="legend-swatch" style="background:rgba(0,212,255,0.3)"></div><span>More than once (vs)</span></div>
-    <div class="legend-item"><div class="legend-swatch" style="background:rgba(192,57,43,0.28)"></div><span>More than once (with)</span></div>
-    <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1)"></div><span>Not yet played</span></div>
-    <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.04)"></div><span>Same player</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(var(--win-rgb),0.22)"></div><span>Once ✓</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(var(--accent-rgb),0.3)"></div><span>More than once (vs)</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(var(--lose-rgb),0.28)"></div><span>More than once (with)</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(var(--fg),0.03);border:1px solid rgba(var(--fg),0.1)"></div><span>Not yet played</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(var(--fg),0.04)"></div><span>Same player</span></div>
   </div>
 
   <div class="fixtures-panel active" id="fpanel-vs">
@@ -1599,7 +1623,7 @@ function renderRound(r) {
       <div class="court-header">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="1" width="18" height="18" rx="2" stroke="white" stroke-width="1.5"/><line x1="1" y1="10" x2="19" y2="10" stroke="white" stroke-width="1"/><line x1="10" y1="1" x2="10" y2="19" stroke="white" stroke-width="1"/><rect x="3" y="3" width="5" height="5" stroke="rgba(255,255,255,0.4)" stroke-width="0.5" fill="none"/></svg>
         <span class="court-label">Court ${c+1}</span>
-        ${forcedDraw&&allFilled?`<span style="margin-left:auto;font-size:0.7rem;background:rgba(79,195,247,0.15);color:var(--accent);border-radius:4px;padding:2px 6px">Forced Draw</span>`:''}
+        ${forcedDraw&&allFilled?`<span style="margin-left:auto;font-size:0.7rem;background:rgba(var(--accent-rgb),0.15);color:var(--accent);border-radius:4px;padding:2px 6px">Forced Draw</span>`:''}
       </div>
       <div class="court-body">
         <div class="match-teams">
@@ -1781,14 +1805,38 @@ function calcBothPts(sA, sB) {
 let currentLbTab = 1;
 
 // ── Americana screenprint helpers for exported images ──
-const KZ={ink:'#17110D',paper:'#F3E6C0',paper2:'#FBF3DA',teal:'#1E6F7C',tomato:'#D9381E',red:'#B52A12',mustard:'#F4B731',green:'#1E7B4A',lose:'#B3271A'};
+const KZ_AMERICANA={ink:'#17110D',paper:'#F3E6C0',paper2:'#FBF3DA',teal:'#1E6F7C',tomato:'#D9381E',red:'#B52A12',mustard:'#F4B731',green:'#1E7B4A',lose:'#B3271A',
+  text:'#17110D',text2:'#47392A',muted:'#6B5A44',onInk:'#FBF3DA',onCol:'#FBF3DA',dark:'#17110D',stripe:'#247C8B',slate:'#E6D6A6',rule:'rgba(23,17,13,0.25)'};
+const KZ=Object.assign({},KZ_AMERICANA);
+// Exported images follow the selected colour theme (called at the start of every canvas build)
+function kzApplyTheme(){
+  const id=document.documentElement.getAttribute('data-theme')||'americana';
+  if(id==='americana'){Object.assign(KZ,KZ_AMERICANA);KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;return;}
+  const cs=getComputedStyle(document.documentElement);
+  const v=(n,fb)=>(cs.getPropertyValue(n)||'').trim()||fb;
+  const navy=v('--navy','#12062a'), text=v('--text','#f0f0ff'), card=v('--card','#1a0e35'), card2=v('--card2',card);
+  const light=kzLum(navy)>0.6;
+  const accent=v('--accent','#00d4ff'), gold=v('--gold',accent);
+  const hi=light?kzMix(gold,'#ffffff',0.55):gold;
+  Object.assign(KZ,{
+    ink:light?text:navy, paper:card2, paper2:card, teal:v('--court','#2d7a3a'), tomato:v('--accent2','#7c3aed'),
+    red:accent, mustard:hi, green:v('--win','#27ae60'), lose:v('--lose','#c0392b'),
+    text:text, text2:text, muted:v('--muted','#8a87b0'), onInk:light?'#ffffff':text, onCol:'#ffffff', dark:'#0b0b10',
+    stripe:v('--court-light','#3a9e4a'), slate:v('--slate',card2), rule:v('--border','rgba(128,128,128,0.25)')
+  });
+  KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;
+}
+function kzRGB(c){const k=document.createElement('canvas');k.width=k.height=1;const x=k.getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return [d[0],d[1],d[2]];}
+function kzLum(c){const [r,g,b]=kzRGB(c).map(n=>{n/=255;return n<=0.03928?n/12.92:Math.pow((n+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;}
+function kzMix(a,b,t){const A=kzRGB(a),B=kzRGB(b);return 'rgb('+A.map((n,i)=>Math.round(n+(B[i]-n)*t)).join(',')+')';}
+KZ.onFor=bg=>kzLum(bg)>0.55?KZ.dark:KZ.onCol;
 const kzDisp=px=>`${px}px "Alfa Slab One", Georgia, serif`;
 const kzBody=(px,w)=>`${w||700} ${px}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
 async function kzLoadFonts(){try{await Promise.all([document.fonts.load('20px "Alfa Slab One"'),document.fonts.load('600 20px "Barlow Condensed"'),document.fonts.load('700 20px "Barlow Condensed"'),document.fonts.load('800 20px "Barlow Condensed"')]);}catch(e){}}
 function kzBackdrop(ctx,W,H,logoImg){
   ctx.fillStyle=KZ.teal; ctx.fillRect(0,0,W,H);
   const ox=W*0.88, oy=-H*0.08, R=Math.hypot(W,H)*1.3, st=Math.PI/36;
-  ctx.fillStyle='#247C8B';
+  ctx.fillStyle=KZ.stripe;
   for(let a=0;a<Math.PI*2;a+=st*2){ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,R,a,a+st);ctx.closePath();ctx.fill();}
   if(logoImg){const tW=180,tH=Math.round(180*logoImg.naturalHeight/logoImg.naturalWidth)||180;ctx.globalAlpha=0.07;for(let ty=0;ty<H;ty+=tH)for(let tx=0;tx<W;tx+=tW)ctx.drawImage(logoImg,tx,ty,tW,tH);ctx.globalAlpha=1;}
 }
@@ -1807,6 +1855,7 @@ function kzText(ctx,t,x,y,font,fill,align,shadow){
 
 // ── Shared leaderboard canvas builder ───────────────────────────────────
 function buildLeaderboardCanvas(tab, logoImg) {
+  kzApplyTheme();
   const isLB1 = tab === 1, isLB3 = tab === 3;
   const tbody = document.getElementById(isLB1 ? 'lb1-body' : (isLB3 ? 'lb3-body' : 'lb2-body'));
   const thead = tbody ? tbody.closest('table').querySelector('thead') : null;
@@ -1832,7 +1881,7 @@ function buildLeaderboardCanvas(tab, logoImg) {
   ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,totalW,MARGIN+TITLE_H-4); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,MARGIN+TITLE_H-4,totalW,4);
   let y=MARGIN;
   kzText(ctx,'AMERICANO',totalW/2,y+34,kzDisp(34),KZ.mustard,'center',3);
-  kzText(ctx,isLB1?'Main Standings':isLB3?'Team Stats':'Individual Stats',totalW/2,y+60,kzBody(21,800),KZ.paper2,'center',2);
+  kzText(ctx,isLB1?'Main Standings':isLB3?'Team Stats':'Individual Stats',totalW/2,y+60,kzBody(21,800),KZ.onInk,'center',2);
   y+=TITLE_H;
 
   const colXs=[MARGIN, MARGIN+52];
@@ -1853,12 +1902,12 @@ function buildLeaderboardCanvas(tab, logoImg) {
   y+=HEADER_H;
 
   // Rows
-  const rankColours=['#F4B731','#CFC8B8','#C98A4B','#E6D6A6'];
+  const rankColours=['#F4B731','#CFC8B8','#C98A4B'];
   dataRows.forEach((row,ri)=>{
     ctx.fillStyle=ri%2===0?KZ.paper2:KZ.paper;
     ctx.fillRect(MARGIN+1.5,y,sheetW-3,ROW_H);
     if(ri<dataRows.length-1){
-      ctx.strokeStyle='rgba(23,17,13,0.25)'; ctx.lineWidth=1;
+      ctx.strokeStyle=KZ.rule; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(MARGIN,y+ROW_H); ctx.lineTo(totalW-MARGIN,y+ROW_H); ctx.stroke();
     }
     row.forEach((cell,i)=>{
@@ -1866,14 +1915,14 @@ function buildLeaderboardCanvas(tab, logoImg) {
       const cy=y+ROW_H/2+6;
       ctx.textAlign=i===1?'left':'center';
       if(i===0){
-        kzBox(ctx,colXs[i]+6,y+ROW_H/2-13,40,26,ri<4?rankColours[ri]:'#E6D6A6',2,0,5);
-        ctx.font=kzBody(18,800); ctx.fillStyle=KZ.ink; ctx.textAlign='center';
+        kzBox(ctx,colXs[i]+6,y+ROW_H/2-13,40,26,ri<3?rankColours[ri]:KZ.slate,2,0,5);
+        ctx.font=kzBody(18,800); ctx.fillStyle=ri<3?'#17110D':KZ.text; ctx.textAlign='center';
         ctx.fillText(cell,colXs[i]+26,cy);
       } else if(i===1){
-        ctx.font=kzBody(20,700); ctx.fillStyle=KZ.ink;
+        ctx.font=kzBody(20,700); ctx.fillStyle=KZ.text;
         ctx.fillText(cell.length>28?cell.slice(0,27)+'…':cell,cx,cy);
       } else {
-        let colour='#47392A';
+        let colour=KZ.text2;
         const hdr=headerCells[i].toUpperCase();
         if(hdr==='W') colour=KZ.green;
         else if(hdr==='L') colour=KZ.lose;
@@ -1891,7 +1940,7 @@ function buildLeaderboardCanvas(tab, logoImg) {
   // Footer
   y+=30;
   ctx.fillStyle=KZ.tomato; ctx.fillRect(0,y-30,totalW,4); ctx.fillStyle=KZ.ink; ctx.fillRect(0,y-26,totalW,totalH-(y-26));
-  kzText(ctx,'Smartphone Quiz Knights  ·  Americano Tournament  ·  '+new Date().toLocaleDateString(),totalW/2,y,kzBody(16,700),KZ.paper2,'center',1.5);
+  kzText(ctx,'Smartphone Quiz Knights  ·  Americano Tournament  ·  '+new Date().toLocaleDateString(),totalW/2,y,kzBody(16,700),KZ.onInk,'center',1.5);
 
   return c;
 }
@@ -1963,7 +2012,7 @@ function exportLbImage(tab) {
     const padCanvas=(src,tw,th)=>{
       const sc=document.createElement('canvas'); sc.width=tw; sc.height=th;
       const sctx=sc.getContext('2d');
-      sctx.fillStyle='#17110D'; sctx.fillRect(0,0,tw,th);
+      sctx.fillStyle=KZ.ink; sctx.fillRect(0,0,tw,th);
       const scale=Math.min(tw/src.width,th/src.height);
       const dw=Math.round(src.width*scale), dh=Math.round(src.height*scale);
       sctx.drawImage(src,Math.round((tw-dw)/2),Math.round((th-dh)/2),dw,dh);
@@ -2249,6 +2298,7 @@ function getLogoSrc() {
 
 // ── Court round canvas renderer ──────────────────────────────────────────
 function buildRoundCanvas(r, logoImg, playerImgs) {
+  kzApplyTheme();
   if(!tournamentGenerated||!schedule[r]) return null;
 
   const SCALE = 2;
@@ -2261,7 +2311,7 @@ function buildRoundCanvas(r, logoImg, playerImgs) {
   kzBackdrop(ctx,W,H,logoImg);
   ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,W,78); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,78,W,4);
   kzText(ctx,'AMERICANO COURTS',W/2,48,kzDisp(36),KZ.mustard,'center',3);
-  kzText(ctx,`ROUND ${r+1} OF 15`,W/2,72,kzBody(21,800),KZ.paper2,'center',2);
+  kzText(ctx,`ROUND ${r+1} OF 15`,W/2,72,kzBody(21,800),KZ.onInk,'center',2);
 
   // 4 court cards in 2×2 grid
   const PAD=16, TOP=82;
@@ -2318,7 +2368,7 @@ function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
   ctx.fillStyle=KZ.ink; ctx.fillRect(cx,cy+HDR-1.5,cw,3);
   ctx.restore();
   ctx.strokeStyle=KZ.ink; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect?ctx.roundRect(cx,cy,cw,ch,rr):ctx.rect(cx,cy,cw,ch); ctx.stroke();
-  kzText(ctx,'Court '+(ci+1),cx+cw/2,cy+33,kzDisp(24),KZ.paper2,'center',2);
+  kzText(ctx,'Court '+(ci+1),cx+cw/2,cy+33,kzDisp(24),KZ.onFor(ci%2===0?KZ.teal:KZ.tomato),'center',2);
 
   // Layout: two team columns with VS in middle
   const BODY_Y=cy+HDR+10;
@@ -2332,7 +2382,7 @@ function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
     let ty=BODY_Y;
 
     // Team label
-    kzText(ctx,label.toUpperCase(),tx+teamW/2,ty+16,kzBody(19,800),KZ.ink,'center');
+    kzText(ctx,label.toUpperCase(),tx+teamW/2,ty+16,kzBody(19,800),KZ.text,'center');
     ty+=LROW;
 
     // Player rows
@@ -2366,7 +2416,7 @@ function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
 
       // Name — truncate to fit
       ctx.font=(isDo?'italic ':'')+kzBody(21,700);
-      ctx.fillStyle=ab?'#6B5A44':KZ.ink;
+      ctx.fillStyle=ab?KZ.muted:KZ.text;
       ctx.textAlign='left';
       let displayName=name+(exName?' +'+exName:'');
       while(ctx.measureText(displayName).width>nameAreaW&&displayName.length>3)
@@ -2382,10 +2432,10 @@ function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
 
     // Total
     ty+=4;
-    ctx.font=kzBody(17,700); ctx.fillStyle=KZ.ink; ctx.textAlign='left';
+    ctx.font=kzBody(17,700); ctx.fillStyle=KZ.text; ctx.textAlign='left';
     ctx.fillText('TOTAL'+(showX2?' x2':''), tx, ty+14);
     ctx.font=kzBody(29,800);
-    ctx.fillStyle=isWin?KZ.green:isLoser?KZ.lose:KZ.ink;
+    ctx.fillStyle=isWin?KZ.green:isLoser?KZ.lose:KZ.text;
     ctx.textAlign='right';
     ctx.fillText(filled?String(total):'—', tx+teamW, ty+20);
     ty+=28;
@@ -2415,7 +2465,7 @@ function drawCourtCardCanvas(ctx, r, ci, cx, cy, cw, ch, playerImgs) {
     ctx.fillRect(cx+1.5,by,cw-3,BH-1.5);
     ctx.fillStyle=KZ.ink; ctx.fillRect(cx+1.5,by,cw-3,3);
     const resultText=forcedDraw?'Forced Draw':aWin?'Team A Wins':bWin?'Team B Wins':'Draw';
-    const resultColor=won?KZ.paper2:KZ.ink;
+    const resultColor=KZ.onFor(won?KZ.tomato:KZ.mustard);
     ctx.font=kzDisp(20); ctx.fillStyle=resultColor; ctx.textAlign='center';
     ctx.fillText(resultText, cx+cw/2, by+BH*0.72);
   }
@@ -2957,9 +3007,9 @@ function renderScoreSheet() {
         <span class="ss-name" style="${isGhostPlayer?'font-style:italic;color:var(--muted)':isDropoutPlayer?'color:var(--lose)':''}">${players[pi]}${exTag}${isDropoutPlayer?' <span style="font-size:0.7rem">(out)</span>':''}</span>
         <div style="display:flex;justify-content:center">
           ${isGhostPlayer
-            ? `<span style="width:68px;text-align:center;background:rgba(138,155,176,0.1);border:1px dashed rgba(138,155,176,0.3);border-radius:6px;padding:0.4rem;color:var(--muted);font-size:0.9rem;display:inline-block">👻 0</span>`
+            ? `<span style="width:68px;text-align:center;background:rgba(var(--muted-rgb),0.1);border:1px dashed rgba(var(--muted-rgb),0.3);border-radius:6px;padding:0.4rem;color:var(--muted);font-size:0.9rem;display:inline-block">👻 0</span>`
             : isDropoutPlayer
-            ? `<span style="width:68px;text-align:center;background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
+            ? `<span style="width:68px;text-align:center;background:rgba(var(--lose-rgb),0.12);border:1px dashed rgba(var(--lose-rgb),0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
             : `<input type="number" min="0" max="${numQuestionsOverride || numQuestions * pointsPerQuestion}" class="ss-score-input" id="ss-inp-${pi}"
                 value="${val}" placeholder="—"
                 oninput="ssSetScore(${pi},this.value)"
@@ -2985,12 +3035,12 @@ function renderScoreSheet() {
       const partnerName = info ? displayName(info.partner) : '—';
       const oppNames = info ? info.opponents.map(oi => displayName(oi)).join(' & ') : '—';
       const dimStyle = isDropoutExtra ? 'opacity:0.6' : '';
-      html += `<div class="ss-list-row" style="${dimStyle};background:rgba(0,212,255,0.04);border-left:2px solid rgba(0,212,255,0.25)">
+      html += `<div class="ss-list-row" style="${dimStyle};background:rgba(var(--accent-rgb),0.04);border-left:2px solid rgba(var(--accent-rgb),0.25)">
         <span class="ss-num" style="color:var(--accent)">E${ei+1}</span>
         <span class="ss-name" style="${isDropoutExtra?'color:var(--lose)':'color:var(--accent)'}">${ex.name}${isDropoutExtra?' <span style="font-size:0.7rem">(out)</span>':''}<span style="font-size:0.65rem;color:var(--muted);margin-left:4px">↳ ${players[basePi]}</span></span>
         <div style="display:flex;justify-content:center">
           ${isDropoutExtra
-            ? `<span style="width:68px;text-align:center;background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
+            ? `<span style="width:68px;text-align:center;background:rgba(var(--lose-rgb),0.12);border:1px dashed rgba(var(--lose-rgb),0.4);border-radius:6px;padding:0.4rem;color:var(--lose);font-size:0.9rem;display:inline-block">OUT — 0</span>`
             : `<input type="number" min="0" max="${numQuestionsOverride || numQuestions * pointsPerQuestion}" class="ss-score-input" id="ss-inp-e${ei}"
                 value="${val}" placeholder="—"
                 oninput="ssSetExtraScore(${ei},${info?info.court:0},'${info?info.key:'a1'}',this.value)"
@@ -3397,11 +3447,11 @@ function renderDropouts() {
         <span style="color:var(--muted)">Available</span>
       </div>
       <div class="dropout-legend-item">
-        <div class="dropout-legend-swatch" style="background:rgba(192,57,43,0.25);color:var(--lose)">✕</div>
+        <div class="dropout-legend-swatch" style="background:rgba(var(--lose-rgb),0.25);color:var(--lose)">✕</div>
         <span style="color:var(--muted)">Not available</span>
       </div>
       <div class="dropout-legend-item">
-        <div class="dropout-legend-swatch" style="background:rgba(255,255,255,0.03)">👻</div>
+        <div class="dropout-legend-swatch" style="background:rgba(var(--fg),0.03)">👻</div>
         <span style="color:var(--muted)">Ghost slot</span>
       </div>
       ${totalOut>0?`<span style="margin-left:auto;font-size:0.8rem;color:var(--lose);font-weight:600">${totalOut} absence${totalOut!==1?'s':''} recorded</span>`:''}
@@ -3444,8 +3494,8 @@ function renderDropouts() {
   for(const {ex, ei} of activeExtras) {
     const idx = 16 + ei;
     if(!dropouts[idx]) dropouts[idx] = Array(15).fill(false);
-    html += `<tr style="background:rgba(0,212,255,0.04)">
-      <td class="dropout-name-cell" style="color:var(--accent);border-left:2px solid rgba(0,212,255,0.3)">
+    html += `<tr style="background:rgba(var(--accent-rgb),0.04)">
+      <td class="dropout-name-cell" style="color:var(--accent);border-left:2px solid rgba(var(--accent-rgb),0.3)">
         <span style="color:var(--accent)">E${ei+1}</span> ${ex.name}
         <span style="font-size:0.65rem;color:var(--muted);margin-left:4px">↳ ${players[ex.baseIndex]}</span>
       </td>`;
@@ -3687,18 +3737,37 @@ function resetAll(){
   updateLeaderboard();
 }
 
+
+// ===================== COLOUR THEMES =====================
+const RR_THEMES=[{id:'americana',name:'Americana',note:'Cream, tomato & teal',bg:'#F3E6C0',card:'#FBF3DA',a:'#D9381E',b:'#1E6F7C'},{id:'neon',name:'Neon Night',note:'Violet & cyan (original)',bg:'#12062a',card:'#1a0e35',a:'#00d4ff',b:'#7c3aed'},{id:'midnight',name:'Midnight',note:'Deep navy & sky blue',bg:'#0a1428',card:'#0d1a33',a:'#38bdf8',b:'#6366f1'},{id:'forest',name:'Forest',note:'Deep green & lime',bg:'#08140d',card:'#0c1d13',a:'#4ade80',b:'#a3e635'},{id:'sunset',name:'Sunset',note:'Plum, orange & pink',bg:'#1f0a14',card:'#270d1b',a:'#f97316',b:'#ec4899'},{id:'graphite',name:'Graphite',note:'Charcoal & amber',bg:'#121214',card:'#18181b',a:'#fbbf24',b:'#f59e0b'},{id:'daylight',name:'Daylight',note:'Light, clean & blue',bg:'#f3f5fa',card:'#ffffff',a:'#2563eb',b:'#7c3aed'}];
+function currentTheme(){ return document.documentElement.getAttribute('data-theme')||'americana'; }
+function renderThemePicker(){
+  const el=document.getElementById('theme-grid'); if(!el) return;
+  const cur=currentTheme();
+  el.innerHTML=RR_THEMES.map(t=>`<button type="button" class="theme-card${t.id===cur?' active':''}" aria-pressed="${t.id===cur}" onclick="setTheme('${t.id}')">
+    <div class="theme-preview" style="background:${t.bg}"><span class="tp-card" style="background:${t.card}"></span><span class="tp-a" style="background:${t.a}"></span><span class="tp-b" style="background:${t.b}"></span></div>
+    <span class="tc-name">${t.name}</span><span class="tc-note">${t.note}</span></button>`).join('');
+}
+function setTheme(id){
+  try{ localStorage.setItem('rr_theme',id); }catch(e){}
+  if(window.rrApplyTheme) window.rrApplyTheme();
+  renderThemePicker();
+}
+window.addEventListener('rr-theme',renderThemePicker);
+
 // ===================== START =====================
 init();
+renderThemePicker();
 </script>
 
 <!-- ===== PASTE SCORES MODAL ===== -->
 <div id="paste-scores-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto" onclick="if(event.target===this)ssClosePaste()">
   <div style="background:var(--slate);border:1px solid var(--border);border-radius:16px;max-width:560px;width:100%;position:relative;max-height:90vh;overflow-y:auto">
-    <button onclick="ssClosePaste()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(255,255,255,0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
+    <button onclick="ssClosePaste()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(var(--fg),0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
     <div style="padding:2rem;clear:both">
       <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.6rem;color:var(--text);letter-spacing:0.06em;margin-bottom:0.5rem">Paste Scores</h2>
-      <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin-bottom:1rem">Paste the OCR output — one player/team per line, name and score separated by <code style="background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:3px">¬</code>. Matches are made against names in the current round.</p>
-      <textarea id="paste-scores-textarea" placeholder="RumHam¬1&#10;667¬2&#10;LemonHeads¬3" style="width:100%;min-height:220px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;padding:0.75rem;resize:vertical"></textarea>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;margin-bottom:1rem">Paste the OCR output — one player/team per line, name and score separated by <code style="background:rgba(var(--fg),0.1);padding:1px 4px;border-radius:3px">¬</code>. Matches are made against names in the current round.</p>
+      <textarea id="paste-scores-textarea" placeholder="RumHam¬1&#10;667¬2&#10;LemonHeads¬3" style="width:100%;min-height:220px;background:rgba(var(--fg),0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;padding:0.75rem;resize:vertical"></textarea>
       <div id="paste-scores-alert" class="alert" style="display:none;margin-top:1rem"></div>
       <div style="display:flex;gap:0.75rem;margin-top:1.25rem">
         <button class="btn btn-primary" onclick="ssApplyPaste()">Apply Scores</button>
@@ -3711,7 +3780,7 @@ init();
 <!-- ===== SCORING EXPLAINER MODAL ===== -->
 <div id="scoring-explainer-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto" onclick="if(event.target===this)closeScoringExplainer()">
   <div id="scoring-explainer-modal" style="background:var(--slate);border:1px solid var(--border);border-radius:16px;max-width:860px;width:100%;position:relative;max-height:90vh;overflow-y:auto">
-    <button onclick="closeScoringExplainer()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(255,255,255,0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
+    <button onclick="closeScoringExplainer()" style="position:sticky;top:1rem;right:1rem;float:right;background:rgba(var(--fg),0.1);border:none;color:var(--text);font-size:1.2rem;width:2rem;height:2rem;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:1rem 1rem 0 0;z-index:1">✕</button>
     <div id="scoring-explainer-content" style="padding:2rem;clear:both"></div>
   </div>
 </div>
@@ -3748,11 +3817,11 @@ function showScoringExplainer() {
     const diff = forcedDraw ? '—' : (sA - sB > 0 ? `+${sA-sB}` : sA === sB ? '0' : `${sA-sB}`);
     const playerRow = (name, score, isGhost, isOut) => {
       const badge = isGhost
-        ? `<span style="background:rgba(138,135,176,0.15);border:1px dashed rgba(138,135,176,0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--muted);font-size:0.8rem">👻 0</span>`
+        ? `<span style="background:rgba(var(--muted-rgb),0.15);border:1px dashed rgba(var(--muted-rgb),0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--muted);font-size:0.8rem">👻 0</span>`
         : isOut
-        ? `<span style="background:rgba(192,57,43,0.12);border:1px dashed rgba(192,57,43,0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--lose);font-size:0.8rem">OUT — 0</span>`
+        ? `<span style="background:rgba(var(--lose-rgb),0.12);border:1px dashed rgba(var(--lose-rgb),0.4);border-radius:6px;padding:0.2rem 0.5rem;color:var(--lose);font-size:0.8rem">OUT — 0</span>`
         : `<span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">${score}</span>`;
-      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.05);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(var(--fg),0.05);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
         <span style="font-weight:600;font-size:0.9rem">${name}</span>${badge}</div>`;
     };
 
@@ -3785,7 +3854,7 @@ function showScoringExplainer() {
         </div>
         ${teamBlock(teamB, tpB, sB>sA, showX2B)}
       </div>
-      ${note?`<div style="margin-top:0.75rem;padding:0.5rem 0.75rem;background:rgba(0,212,255,0.06);border-left:3px solid var(--accent);border-radius:4px;font-size:0.8rem;color:var(--muted)">${note}</div>`:''}
+      ${note?`<div style="margin-top:0.75rem;padding:0.5rem 0.75rem;background:rgba(var(--accent-rgb),0.06);border-left:3px solid var(--accent);border-radius:4px;font-size:0.8rem;color:var(--muted)">${note}</div>`:''}
     </div>`;
   };
 
@@ -3851,7 +3920,7 @@ function showScoringExplainer() {
     <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2rem;color:var(--accent);letter-spacing:0.08em;margin-bottom:0.25rem">Scores Explained</div>
     <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem">Based on your current settings. All scenarios use dummy player names.</p>
 
-    <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:2rem;font-size:0.85rem;line-height:1.8;color:var(--text)">
+    <div style="background:rgba(var(--accent-rgb),0.07);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:2rem;font-size:0.85rem;line-height:1.8;color:var(--text)">
       ${formulaNote}
     </div>
 
@@ -3927,7 +3996,7 @@ function showScoringExplainer() {
 
     ${overrideActive ? `
     <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text);letter-spacing:0.06em;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;margin-top:2rem">Max Score Override Active</h2>
-    <div style="background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.85rem;color:var(--text)">
+    <div style="background:rgba(var(--accent-rgb),0.07);border:1px solid rgba(var(--accent-rgb),0.25);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.85rem;color:var(--text)">
       Override is set to <strong style="color:var(--accent)">${numQuestionsOverride}</strong>. This replaces the Q × PPQ × 4 formula entirely.<br>
       Pot = <strong>${pot}</strong> &nbsp;·&nbsp; Base = <strong>${base}</strong> &nbsp;·&nbsp; Individual score inputs still accept 0–${indivMax}.<br>
       All scenarios above use these override values.

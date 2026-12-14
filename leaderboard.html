@@ -1,28 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="americana">
 <head>
+<script>/* theme: applied before first paint; kept in sync with the Setup page */
+(function(){var IDS=["americana", "neon", "midnight", "forest", "sunset", "graphite", "daylight"];
+function cur(){try{var t=localStorage.getItem("rr_theme");return IDS.indexOf(t)>-1?t:"americana";}catch(e){return "americana";}}
+window.rrApplyTheme=function(){var t=cur(),d=document.documentElement;if(d.getAttribute("data-theme")!==t){d.setAttribute("data-theme",t);try{window.dispatchEvent(new Event("rr-theme"));}catch(e){}}};
+document.documentElement.setAttribute("data-theme",cur());
+window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===null)window.rrApplyTheme();});
+setInterval(window.rrApplyTheme,1500);})();</script>
 <script>try{if(window.top!==window.self)document.documentElement.classList.add("framed")}catch(e){document.documentElement.classList.add("framed")}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Americano — Live Leaderboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --navy:   #12062a;
-  --slate:  #1c0f3a;
-  --card:   #1a0e35;
-  --text:   #f0f0ff;
-  --muted:  #8a87b0;
-  --accent: #00d4ff;
-  --win:    #27ae60;
-  --lose:   #c0392b;
-  --border: rgba(255,255,255,0.08);
-  --grad:   linear-gradient(135deg,#00d4ff 0%,#7c3aed 50%,#5b21b6 100%);
-}
+:root{--navy:#12062a;--slate:#1c0f3a;--card:#1a0e35;--card2:#220f40;--text:#f0f0ff;--muted:#8a87b0;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#5b21b6;--gold:#00d4ff;--red:#c0392b;--win:#27ae60;--lose:#c0392b;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:0,212,255;--accent2-rgb:124,58,237;--win-rgb:39,174,96;--lose-rgb:192,57,43;--muted-rgb:138,135,176;--navy-rgb:18,6,42;--slate-rgb:28,15,58;}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden}
 body{
-  background:#12062a;
+  background:var(--navy);
   color:var(--text);
   font-family:'Barlow Condensed',sans-serif;
   display:flex;
@@ -65,7 +61,7 @@ body::before{
   flex-direction:column;
   align-items:flex-start;
   padding:0.3rem 0.9rem;
-  border:2px solid rgba(255,255,255,0.8);
+  border:2px solid rgba(var(--fg),0.8);
   border-radius:8px;
   line-height:1;
   gap:1px;
@@ -85,7 +81,7 @@ body::before{
   font-weight:600;
   letter-spacing:0.25em;
   text-transform:uppercase;
-  color:rgba(255,255,255,0.6);
+  color:rgba(var(--fg),0.6);
 }
 .header-meta{
   text-align:right;
@@ -137,11 +133,11 @@ body::before{
 .table-wrap{flex:1;overflow-y:auto}
 .table-wrap::-webkit-scrollbar{width:4px}
 .table-wrap::-webkit-scrollbar-track{background:transparent}
-.table-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.table-wrap::-webkit-scrollbar-thumb{background:rgba(var(--fg),0.1);border-radius:2px}
 
 table{width:100%;border-collapse:collapse;font-size:0.9rem;table-layout:fixed}
 thead th{
-  background:rgba(28,15,58,0.95);
+  background:rgba(var(--slate-rgb),0.95);
   color:var(--muted);
   font-size:0.65rem;
   text-transform:uppercase;
@@ -168,7 +164,7 @@ tbody td{
 }
 tbody td:nth-child(2){text-align:left;white-space:normal}
 tbody tr{transition:background 0.1s}
-tbody tr:hover td{background:rgba(255,255,255,0.03)}
+tbody tr:hover td{background:rgba(var(--fg),0.03)}
 
 .rank-badge{
   display:inline-flex;
@@ -179,16 +175,16 @@ tbody tr:hover td{background:rgba(255,255,255,0.03)}
   font-family:'Barlow Condensed',sans-serif;font-weight:800;
   font-size:0.95rem;
 }
-.rank-1{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff}
+.rank-1{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
 .rank-2{background:#a8a9ad;color:#12062a}
 .rank-3{background:#ad7b4b;color:#12062a}
-.rank-n{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.15)}
+.rank-n{background:transparent;color:var(--muted);border:1px solid rgba(var(--fg),0.15)}
 .win{color:var(--win)}
 .lose{color:var(--lose)}
 .pts{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;color:var(--accent)}
 .player-name{font-weight:600;font-size:0.9rem}
 .player-cell{display:flex;align-items:center;gap:0.5rem}
-.player-thumb{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.15);flex-shrink:0}
+.player-thumb{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid rgba(var(--fg),0.15);flex-shrink:0}
 
 /* ── STATUS BAR ── */
 .status{
@@ -233,75 +229,91 @@ tbody tr:hover td{background:rgba(255,255,255,0.03)}
 }
 
 /* ===== AMERICANA SCREENPRINT SKIN: flat spot colours, ink keylines, hard shadows ===== */
-:root{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
+html[data-theme="americana"]{--ink:#17110D;--paper:#F3E6C0;--paper2:#FBF3DA;--teal:#1E6F7C;--tomato:#D9381E;--mustard:#F4B731;
 --navy:#17110D;--slate:#E6D6A6;--card:#FBF3DA;--card2:#F3E6C0;--text:#17110D;--muted:#6B5A44;--accent:#D9381E;--accent2:#1E6F7C;
 --win:#1E7B4A;--lose:#B3271A;--court:#1E6F7C;--court-light:#2A8A99;--border:rgba(23,17,13,.3);--grad:linear-gradient(#D9381E,#D9381E);
 --burst:repeating-conic-gradient(from 0deg at 88% -8%,#247C8B 0 5deg,#1E6F7C 5deg 10deg)}
-body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
-body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-::selection{background:var(--mustard);color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
-.logo-img,.nav-logo-img{mix-blend-mode:multiply;display:block}
+:where(html[data-theme="americana"]) body{background:var(--burst);background-attachment:fixed;color:var(--text);font-family:'Barlow Condensed',sans-serif}
+:where(html[data-theme="americana"]) body::before{z-index:50;opacity:.1;mix-blend-mode:multiply}
+:where(html[data-theme="americana"]) body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:where(html[data-theme="americana"]) ::selection{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) button:focus-visible, :where(html[data-theme="americana"]) input:focus-visible, :where(html[data-theme="americana"]) select:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+:where(html[data-theme="americana"]) .logo-img, :where(html[data-theme="americana"]) .nav-logo-img{mix-blend-mode:multiply;display:block}
 
-html,body{background:var(--burst);background-attachment:fixed}
-.header{background:var(--mustard);border-bottom:4px solid var(--ink);padding:.5rem 1.5rem .5rem 4.6rem;color:var(--ink)}
-.header::after{display:none}
-.logo-badge{position:relative;background:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--tomato);transform:rotate(-2deg)}
-.logo-img{position:absolute;left:-3.4rem;top:50%;height:2.6rem;width:auto;transform:translateY(-50%) rotate(-6deg)}
-.logo-main{font-family:'Alfa Slab One',serif!important;font-weight:400!important;background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);letter-spacing:.03em}
-.logo-sub{color:var(--paper);font-weight:700}
-.header-meta .rounds,.header-meta .updated{color:var(--ink)}
-.header-meta .updated{font-weight:600}
-.tabs{border-bottom:none;padding:.6rem 1.5rem 0;gap:.4rem}
-.tab{color:var(--paper);font-weight:700;font-size:.85rem;border:3px solid transparent;border-radius:6px;margin-bottom:.3rem}
-.tab:hover{color:var(--mustard)}
-.tab.active{background:var(--mustard);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.table-wrap{background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);margin:.3rem 6px 8px 0}
-.table-wrap::-webkit-scrollbar-thumb{background:var(--ink)}
-thead th{background:var(--ink);color:var(--paper);border-bottom:3px solid var(--ink)}
-tbody tr:hover td{background:rgba(217,56,30,.09)}
-.rank-badge{border:2px solid var(--ink)}
-.rank-1{background:var(--mustard);color:var(--ink)}
-.rank-2{background:#CFC8B8;color:var(--ink)}
-.rank-3{background:#C98A4B;color:var(--ink)}
-.rank-n{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-.player-thumb{border:2px solid var(--ink)}
-.status{background:var(--ink);border-top:3px solid var(--ink)}
-.status-text{color:var(--paper)}
-.status-dot{background:#4ADE80}
-.not-ready{color:var(--paper)}
-.not-ready h2{font-family:'Alfa Slab One',serif!important;font-weight:400!important;background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);text-shadow:3px 3px 0 var(--ink)}
+:where(html[data-theme="americana"]), :where(html[data-theme="americana"]) body{background:var(--burst);background-attachment:fixed}
+:where(html[data-theme="americana"]) .header{background:var(--mustard);border-bottom:4px solid var(--ink);padding:.5rem 1.5rem .5rem 4.6rem;color:var(--ink)}
+:where(html[data-theme="americana"]) .header::after{display:none}
+:where(html[data-theme="americana"]) .logo-badge{position:relative;background:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--tomato);transform:rotate(-2deg)}
+:where(html[data-theme="americana"]) .logo-img{position:absolute;left:-3.4rem;top:50%;height:2.6rem;width:auto;transform:translateY(-50%) rotate(-6deg)}
+:where(html[data-theme="americana"]) .logo-main{font-family:'Alfa Slab One',serif!important;font-weight:400!important;background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);letter-spacing:.03em}
+:where(html[data-theme="americana"]) .logo-sub{color:var(--paper);font-weight:700}
+:where(html[data-theme="americana"]) .header-meta .rounds, :where(html[data-theme="americana"]) .header-meta .updated{color:var(--ink)}
+:where(html[data-theme="americana"]) .header-meta .updated{font-weight:600}
+:where(html[data-theme="americana"]) .tabs{border-bottom:none;padding:.6rem 1.5rem 0;gap:.4rem}
+:where(html[data-theme="americana"]) .tab{color:var(--paper);font-weight:700;font-size:.85rem;border:3px solid transparent;border-radius:6px;margin-bottom:.3rem}
+:where(html[data-theme="americana"]) .tab:hover{color:var(--mustard)}
+:where(html[data-theme="americana"]) .tab.active{background:var(--mustard);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+:where(html[data-theme="americana"]) .table-wrap{background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);margin:.3rem 6px 8px 0}
+:where(html[data-theme="americana"]) .table-wrap::-webkit-scrollbar-thumb{background:var(--ink)}
+:where(html[data-theme="americana"]) thead th{background:var(--ink);color:var(--paper);border-bottom:3px solid var(--ink)}
+:where(html[data-theme="americana"]) tbody tr:hover td{background:rgba(217,56,30,.09)}
+:where(html[data-theme="americana"]) .rank-badge{border:2px solid var(--ink)}
+:where(html[data-theme="americana"]) .rank-1{background:var(--mustard);color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-2{background:#CFC8B8;color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-3{background:#C98A4B;color:var(--ink)}
+:where(html[data-theme="americana"]) .rank-n{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+:where(html[data-theme="americana"]) .player-thumb{border:2px solid var(--ink)}
+:where(html[data-theme="americana"]) .status{background:var(--ink);border-top:3px solid var(--ink)}
+:where(html[data-theme="americana"]) .status-text{color:var(--paper)}
+:where(html[data-theme="americana"]) .status-dot{background:#4ADE80}
+:where(html[data-theme="americana"]) .not-ready{color:var(--paper)}
+:where(html[data-theme="americana"]) .not-ready h2{font-family:'Alfa Slab One',serif!important;font-weight:400!important;background:none;-webkit-text-fill-color:var(--mustard);color:var(--mustard);text-shadow:3px 3px 0 var(--ink)}
 
 /* ===== ONE LOGO, EVERYWHERE: transparent PNG, no blend modes ===== */
-body::before{opacity:.07;mix-blend-mode:normal}
-.logo-img,.nav-logo-img{mix-blend-mode:normal;height:48px;width:auto;transform:rotate(-6deg);filter:none}
-.header>.logo-img{height:48px;transform:translateY(-50%) rotate(-6deg)}
+:where(html[data-theme="americana"]) body::before{opacity:.07;mix-blend-mode:normal}
+:where(html[data-theme="americana"]) .logo-img, :where(html[data-theme="americana"]) .nav-logo-img{mix-blend-mode:normal;height:48px;width:auto;transform:rotate(-6deg);filter:none}
+:where(html[data-theme="americana"]) .header>.logo-img{height:48px;transform:translateY(-50%) rotate(-6deg)}
 
 /* ===== READABILITY PASS ===== */
-:root{--muted:#47392A;--accent:#B52A12}
-body::after{display:none}
-body::before{opacity:.045}
-body{font-weight:600;letter-spacing:.01em}
-td,th,input,select,.player-badge,.ss-name{font-weight:700}
-.ss-opponent-badge{color:var(--accent)}
-.stat-box .lbl,.team-side-label,.score-label{color:var(--ink);font-weight:700}
-.panel p,.page p{color:#3A2E20!important}
-html{font-size:110%}
+html[data-theme="americana"]{--muted:#47392A;--accent:#B52A12}
+:where(html[data-theme="americana"]) body::after{display:none}
+:where(html[data-theme="americana"]) body::before{opacity:.045}
+:where(html[data-theme="americana"]) body{font-weight:600;letter-spacing:.01em}
+:where(html[data-theme="americana"]) td, :where(html[data-theme="americana"]) th, :where(html[data-theme="americana"]) input, :where(html[data-theme="americana"]) select, :where(html[data-theme="americana"]) .player-badge, :where(html[data-theme="americana"]) .ss-name{font-weight:700}
+:where(html[data-theme="americana"]) .ss-opponent-badge{color:var(--accent)}
+:where(html[data-theme="americana"]) .stat-box .lbl, :where(html[data-theme="americana"]) .team-side-label, :where(html[data-theme="americana"]) .score-label{color:var(--ink);font-weight:700}
+:where(html[data-theme="americana"]) .panel p, :where(html[data-theme="americana"]) .page p{color:#3A2E20!important}
+:where(html[data-theme="americana"]){font-size:110%}
 
 /* logo sits on the mustard header (not inside the black badge); hide tile + logo when shown inside the OBS overlay */
-.header>.logo-img{left:1rem}
-.framed,.framed body{background:transparent!important}
-.framed body::before,.framed body::after,.framed .logo-img{display:none!important}
+:where(html[data-theme="americana"]) .header>.logo-img{left:1rem}
+:where(html[data-theme="americana"]) .framed, :where(html[data-theme="americana"]) .framed body{background:transparent!important}
+:where(html[data-theme="americana"]) .framed body::before, :where(html[data-theme="americana"]) .framed body::after, :where(html[data-theme="americana"]) .framed .logo-img{display:none!important}
 
 /* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
-body::before{z-index:0!important;opacity:.12!important}
-body::after{display:none!important}
-.tabs{background:var(--ink);border-bottom:4px solid var(--tomato);padding:.6rem 1.5rem .3rem}
-.tab{color:var(--paper)}
-.not-ready{background:var(--paper2);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);margin:1.5rem}
-.not-ready h2{-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:none}
-.status{position:relative;z-index:2}
+:where(html[data-theme="americana"]) body::before{z-index:0!important;opacity:.06!important}
+:where(html[data-theme="americana"]) body::after{display:none!important}
+:where(html[data-theme="americana"]) .tabs{background:var(--ink);border-bottom:4px solid var(--tomato);padding:.6rem 1.5rem .3rem}
+:where(html[data-theme="americana"]) .tab{color:var(--paper)}
+:where(html[data-theme="americana"]) .not-ready{background:var(--paper2);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);margin:1.5rem}
+:where(html[data-theme="americana"]) .not-ready h2{-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:none}
+:where(html[data-theme="americana"]) .status{position:relative;z-index:2}
+
+/* ===== COLOUR THEMES (picked on the Setup page, stored in localStorage "rr_theme", read by all three pages) =====
+   Americana is the skin above (scoped to data-theme="americana"). Neon Night is the base :root. */
+html[data-theme="midnight"]{--navy:#0a1428;--slate:#0f1f3d;--card:#0d1a33;--card2:#132548;--text:#eaf2ff;--muted:#8497b8;--accent:#38bdf8;--accent2:#6366f1;--accent3:#3730a3;--gold:#38bdf8;--red:#ef4444;--win:#22c55e;--lose:#ef4444;--court:#1d6fa5;--court-light:#2b8fd0;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#04121f;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:56,189,248;--accent2-rgb:99,102,241;--win-rgb:34,197,94;--lose-rgb:239,68,68;--muted-rgb:132,151,184;--navy-rgb:10,20,40;--slate-rgb:15,31,61;}
+html[data-theme="forest"]{--navy:#08140d;--slate:#0f2417;--card:#0c1d13;--card2:#14301e;--text:#eefaf0;--muted:#84a38e;--accent:#4ade80;--accent2:#a3e635;--accent3:#4d7c0f;--gold:#4ade80;--red:#e5484d;--win:#22c55e;--lose:#e5484d;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#052e16;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:74,222,128;--accent2-rgb:163,230,53;--win-rgb:34,197,94;--lose-rgb:229,72,77;--muted-rgb:132,163,142;--navy-rgb:8,20,13;--slate-rgb:15,36,23;}
+html[data-theme="sunset"]{--navy:#1f0a14;--slate:#2e1020;--card:#270d1b;--card2:#38152a;--text:#fff1ec;--muted:#b58a96;--accent:#f97316;--accent2:#ec4899;--accent3:#9d174d;--gold:#f97316;--red:#ef4444;--win:#34d399;--lose:#ef4444;--court:#b4532a;--court-light:#d96a38;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:249,115,22;--accent2-rgb:236,72,153;--win-rgb:52,211,153;--lose-rgb:239,68,68;--muted-rgb:181,138,150;--navy-rgb:31,10,20;--slate-rgb:46,16,32;}
+html[data-theme="graphite"]{--navy:#121214;--slate:#1b1b1f;--card:#18181b;--card2:#222226;--text:#f4f4f5;--muted:#8e8e98;--accent:#fbbf24;--accent2:#f59e0b;--accent3:#b45309;--gold:#fbbf24;--red:#ef4444;--win:#22c55e;--lose:#ef4444;--court:#3f3f46;--court-light:#52525b;--line:#f5f0e0;--border:rgba(255,255,255,0.1);--on-accent:#1a1204;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:255,255,255;--accent-rgb:251,191,36;--accent2-rgb:245,158,11;--win-rgb:34,197,94;--lose-rgb:239,68,68;--muted-rgb:142,142,152;--navy-rgb:18,18,20;--slate-rgb:27,27,31;}
+html[data-theme="daylight"]{--navy:#f3f5fa;--slate:#e6eaf3;--card:#ffffff;--card2:#f0f3f9;--text:#172033;--muted:#5d6b86;--accent:#2563eb;--accent2:#7c3aed;--accent3:#4c1d95;--gold:#2563eb;--red:#b91c1c;--win:#15803d;--lose:#b91c1c;--court:#2d7a3a;--court-light:#3a9e4a;--line:#f5f0e0;--border:rgba(23,32,51,0.14);--on-accent:#fff;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);--fg:23,32,51;--accent-rgb:37,99,235;--accent2-rgb:124,58,237;--win-rgb:21,128,61;--lose-rgb:185,28,28;--muted-rgb:93,107,134;--navy-rgb:243,245,250;--slate-rgb:230,234,243;}
+
+/* ===== LOGO SIZE: same size/tilt/position in every theme (previously only Americana set it) ===== */
+html:not([data-theme="americana"]):not(.framed) .header{padding-left:4.6rem}
+html:not([data-theme="americana"]) .header>.logo-img{position:absolute;left:1rem;top:50%;height:48px;width:auto;transform:translateY(-50%) rotate(-6deg);display:block}
+html:not([data-theme="americana"]).framed .logo-img{display:none!important}
+
+/* ===== BACKGROUND LOGO TILE: halved on the light themes (Americana .12 -> .06, Daylight .04 -> .02); dark themes unchanged ===== */
+html[data-theme="daylight"] body::before{opacity:.02}
 </style>
 </head>
 <body>
