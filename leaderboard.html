@@ -293,6 +293,15 @@ html{font-size:110%}
 .header>.logo-img{left:1rem}
 .framed,.framed body{background:transparent!important}
 .framed body::before,.framed body::after,.framed .logo-img{display:none!important}
+
+/* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
+body::before{z-index:0!important;opacity:.12!important}
+body::after{display:none!important}
+.tabs{background:var(--ink);border-bottom:4px solid var(--tomato);padding:.6rem 1.5rem .3rem}
+.tab{color:var(--paper)}
+.not-ready{background:var(--paper2);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);margin:1.5rem}
+.not-ready h2{-webkit-text-fill-color:var(--tomato);color:var(--tomato);text-shadow:none}
+.status{position:relative;z-index:2}
 </style>
 </head>
 <body>

@@ -824,6 +824,11 @@ td,th,input,select,.player-badge,.ss-name{font-weight:700}
 .panel p,.page p{color:#3A2E20!important}
 html{font-size:112%}
 
+
+/* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
+body::before{z-index:0!important;opacity:.12!important}
+body::after{display:none!important}
+.page{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -1824,6 +1829,7 @@ function buildLeaderboardCanvas(tab, logoImg) {
 
   kzBackdrop(ctx,totalW,totalH,logoImg);
 
+  ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,totalW,MARGIN+TITLE_H-4); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,MARGIN+TITLE_H-4,totalW,4);
   let y=MARGIN;
   kzText(ctx,'AMERICANO',totalW/2,y+34,kzDisp(34),KZ.mustard,'center',3);
   kzText(ctx,isLB1?'Main Standings':isLB3?'Team Stats':'Individual Stats',totalW/2,y+60,kzBody(21,800),KZ.paper2,'center',2);
@@ -1884,6 +1890,7 @@ function buildLeaderboardCanvas(tab, logoImg) {
 
   // Footer
   y+=30;
+  ctx.fillStyle=KZ.tomato; ctx.fillRect(0,y-30,totalW,4); ctx.fillStyle=KZ.ink; ctx.fillRect(0,y-26,totalW,totalH-(y-26));
   kzText(ctx,'Smartphone Quiz Knights  ·  Americano Tournament  ·  '+new Date().toLocaleDateString(),totalW/2,y,kzBody(16,700),KZ.paper2,'center',1.5);
 
   return c;
@@ -2252,6 +2259,7 @@ function buildRoundCanvas(r, logoImg, playerImgs) {
   ctx.scale(SCALE, SCALE);
 
   kzBackdrop(ctx,W,H,logoImg);
+  ctx.fillStyle=KZ.ink; ctx.fillRect(0,0,W,78); ctx.fillStyle=KZ.tomato; ctx.fillRect(0,78,W,4);
   kzText(ctx,'AMERICANO COURTS',W/2,48,kzDisp(36),KZ.mustard,'center',3);
   kzText(ctx,`ROUND ${r+1} OF 15`,W/2,72,kzBody(21,800),KZ.paper2,'center',2);
 

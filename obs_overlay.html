@@ -111,6 +111,14 @@ td,th,input,select,.player-badge,.ss-name{font-weight:700}
 .ss-opponent-badge{color:var(--accent)}
 .stat-box .lbl,.team-side-label,.score-label{color:var(--ink);font-weight:700}
 .panel p,.page p{color:#3A2E20!important}
+
+/* ===== SOLID TEXT AREAS: logo tile sits behind everything and never shows through content ===== */
+body::before{z-index:0!important;opacity:.12!important}
+body::after{display:none!important}
+.title{background:var(--ink);padding:.2em .9em;border:3px solid var(--ink);border-radius:6px;display:table;margin:0 auto .6%;box-shadow:4px 4px 0 var(--tomato)}
+.round-bar{background:var(--ink);border:3px solid var(--ink);border-radius:6px;padding:.3rem .9rem;align-self:center;box-shadow:4px 4px 0 var(--tomato)}
+.status-bar{background:var(--ink);color:var(--paper);padding:.2rem .6rem;border-radius:4px}
+.wrap{z-index:1}
 </style>
 </head>
 <body>
