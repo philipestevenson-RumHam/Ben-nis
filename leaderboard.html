@@ -8,6 +8,48 @@ window.rrApplyTheme=function(){var t=cur(),d=document.documentElement;if(d.getAt
 document.documentElement.setAttribute("data-theme",cur());
 window.addEventListener("storage",function(e){if(e.key==="rr_theme"||e.key===null)window.rrApplyTheme();});
 setInterval(window.rrApplyTheme,1500);})();</script>
+<script>/* page zoom: independent of browser zoom. Keys + / - / 0, or hover the bottom-right corner. Saved as "rr_zoom_lb"; ?zoom=1.25 in the URL overrides. */
+(function(){
+var KEY="rr_zoom_lb",d=document.documentElement,z=1,label=null,pill=null,hideT=0,framed=false;
+try{framed=window.top!==window.self;}catch(e){framed=true;}
+function clampZ(v){v=parseFloat(v);if(!(v>0))return 1;return Math.min(2,Math.max(.5,Math.round(v*100)/100));}
+try{var q=new URLSearchParams(location.search).get("zoom");z=q?clampZ(q):clampZ(localStorage.getItem(KEY)||1);}catch(e){}
+if(true&&framed)z=1;
+function apply(){
+  if(z===1){d.classList.remove("rr-zoomed");["--z","--vw","--vh"].forEach(function(p){d.style.removeProperty(p);});}
+  else{d.classList.add("rr-zoomed");d.style.setProperty("--z",z);d.style.setProperty("--vw",(innerWidth/z/100)+"px");d.style.setProperty("--vh",(innerHeight/z/100)+"px");}
+  if(label)label.textContent=Math.round(z*100)+"%";
+}
+function setZ(v,save){z=clampZ(v);apply();if(save!==false){try{localStorage.setItem(KEY,String(z));}catch(e){}}flash();}
+function flash(){if(!pill)return;pill.classList.add("on");clearTimeout(hideT);hideT=setTimeout(function(){if(!pill.matches(":hover"))pill.classList.remove("on");},2200);}
+apply();
+window.addEventListener("resize",apply);
+if(true&&framed)return;
+window.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||(e.target&&e.target.isContentEditable))return;
+  if(e.key==="+"||e.key==="="){setZ(z+.1);e.preventDefault();}
+  else if(e.key==="-"||e.key==="_"){setZ(z-.1);e.preventDefault();}
+  else if(e.key==="0"){setZ(1);e.preventDefault();}
+});
+document.addEventListener("DOMContentLoaded",function(){
+  var st=document.createElement("style");
+  st.textContent="#rr-zoom{position:fixed;right:10px;bottom:10px;z-index:2147483647;display:flex;align-items:center;gap:2px;background:rgba(20,20,24,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 6px;font:700 13px/1 system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s}#rr-zoom.on{opacity:1;pointer-events:auto}#rr-zoom button{all:unset;cursor:pointer;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:17px}#rr-zoom button:hover{background:rgba(255,255,255,.18)}#rr-zoom .rr-z-l{min-width:46px;font-size:13px;border-radius:999px}";
+  d.appendChild(st);
+  pill=document.createElement("div");pill.id="rr-zoom";pill.title="Zoom this page (keys: + / - / 0)";
+  var m=document.createElement("button");m.textContent="\u2212";m.onclick=function(){setZ(z-.1);};
+  label=document.createElement("button");label.className="rr-z-l";label.title="Reset to 100%";label.onclick=function(){setZ(1);};
+  var p=document.createElement("button");p.textContent="+";p.onclick=function(){setZ(z+.1);};
+  pill.appendChild(m);pill.appendChild(label);pill.appendChild(p);d.appendChild(pill);
+  label.textContent=Math.round(z*100)+"%";
+  document.addEventListener("mousemove",function(e){
+    if(innerWidth-e.clientX<190&&innerHeight-e.clientY<90)flash();
+  });
+});
+})();</script>
+<style>:root{--vw:1vw;--vh:1vh}
+html.rr-zoomed,html.rr-zoomed body{overflow:hidden}
+html.rr-zoomed body{width:calc(100 * var(--vw))!important;height:calc(100 * var(--vh))!important;min-height:0!important;transform:scale(var(--z));transform-origin:0 0}</style>
 <script>try{if(window.top!==window.self)document.documentElement.classList.add("framed")}catch(e){document.documentElement.classList.add("framed")}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
